@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>보대리 · 클로징까지 단, 5분!</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <!-- 3D 모델 파일을 미리 받아 두어 등장이 빨라지게 합니다 -->
+  <link rel="preload" href="assets/character.glb" as="fetch" type="model/gltf-binary" crossorigin />
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="/" aria-label="보대리 홈">
+      <span class="logo-ko">보대리</span>
+      <span class="logo-en">BODAERI</span>
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="#">샘플 체험하기</a>
+      <a href="#">제안서 비교</a>
+      <a href="#">보장분석</a>
+      <a href="#">고객관리</a>
+      <button class="nav-menu" aria-label="전체 메뉴">☰</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="hero">
+      <!-- 3D 캐릭터가 그려지는 캔버스 (히어로 전체를 덮고, 글자 뒤에 깔림) -->
+      <canvas class="hero-canvas" id="hero-canvas" aria-hidden="true"></canvas>
+
+      <!-- 3D를 쓸 수 없을 때(WebGL 미지원·모델 없음) 보여 줄 2D 캐릭터 -->
+      <div class="hero-fallback" aria-hidden="true">
+        <img src="assets/character.png" alt="" />
+      </div>
+
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <p class="hero-eyebrow">보험설계사 전용 보장분석·제안서 비교 플랫폼</p>
+          <h1 class="hero-title">
+            <span class="line-1">클로징까지</span>
+            <span class="line-2">단, 5분!</span>
+          </h1>
+        </div>
+        <div class="hero-cta">
+          <a class="btn-cta" href="#">무료체험 신청하기</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/build/three.module.min.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="js/hero3d.js"></script>
+</body>
+</html>
