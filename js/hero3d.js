@@ -22,6 +22,7 @@ const CONFIG = {
   waveDuration: 2.8,      // 인사 시간 (초)
   bgColor: 0x367c7c,      // 히어로 배경색 (안개 색과 맞춤)
   modelRotationY: 0,      // 모델이 뒤를 보고 있으면 Math.PI 로 바꾸세요
+  offsetX: 0.28,          // 넓은 화면에서 캐릭터를 오른쪽으로 옮기는 정도 (글자와 겹치지 않게)
 };
 
 const hero = document.getElementById('hero');
@@ -218,6 +219,7 @@ async function init() {
     // 좁은 화면에서는 캐릭터가 아래쪽 1/3에 오도록 (위쪽은 글자·버튼 자리)
     camera.position.set(0, narrow ? 1.5 : 1.0, narrow ? 8.2 : 5.6);
     lookTarget.set(0, narrow ? 1.45 : 1.05, 0);
+    actor.position.x = narrow ? 0 : CONFIG.offsetX;
     camera.lookAt(lookTarget);
     camera.updateProjectionMatrix();
   };

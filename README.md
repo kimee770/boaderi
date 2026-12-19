@@ -11,7 +11,7 @@
 | `js/hero3d.js` | 3D 장면 (걷기 → 인사 → 대기) |
 | `vendor/three/` | Three.js r170 (외부 CDN 없이 동작) |
 | `assets/character.png` | 원본 캐릭터 이미지 (로딩 전·3D 불가 시 사용) |
-| `assets/character.glb` | **리깅된 3D 캐릭터 (걷기 애니메이션 포함)** ← 넣어야 함 |
+| `assets/character.glb` | 리깅된 3D 캐릭터 + 걷기(Casual_Walk) 애니메이션. Meshy 7(Higgsfield)로 생성했고, 텍스처를 1024px WebP로 줄여 2.1MB |
 | `assets/character-wave.glb` | (선택) 손 흔들기 애니메이션 |
 
 ## 동작 방식
@@ -31,6 +31,7 @@ WebGL을 쓸 수 없거나 모델 파일이 없으면 `character.png`로 2D 걸�
 - `startZ`: 얼마나 멀리서 출발할지 (기본 -9)
 - `walkDuration`: 걸어오는 시간(초)
 - `waveDuration`: 인사 시간(초)
+- `offsetX`: 넓은 화면에서 캐릭터를 오른쪽으로 옮기는 정도
 - `modelRotationY`: 모델이 뒤돌아 있으면 `Math.PI`
 - `bgColor`: 배경색. 바꾸면 `css/style.css`의 `--teal`도 같이 바꿉니다.
 
