@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/wanted-sans@1.0.3/fonts/webfonts/variable/split/WantedSansVariable.css" />
-  <link rel="stylesheet" href="css/style.css?v=13" />
+  <link rel="stylesheet" href="css/style.css?v=14" />
 </head>
 <body>
   <header class="site-header">
@@ -48,10 +48,42 @@
         </div>
       </div>
     </section>
+
+    <!-- 두 번째 섹션: 보장분석지·제안서를 올리면 보대리가 정리 (Figma 5:13) -->
+    <section class="feature" aria-labelledby="feature-title">
+      <div class="feature-stage">
+        <h2 class="feature-title" id="feature-title">
+          <span class="feature-lead">보장분석지와 제안서를 올리면</span>
+          <span class="feature-punch">보대리가 똭!</span>
+        </h2>
+
+        <figure class="feature-card card-tablet">
+          <span class="card-photo"><img src="assets/img/section2/tablet.jpg" alt="태블릿으로 제안서를 보는 설계사" loading="lazy" /></span>
+          <figcaption class="card-pill">고객이 직접 고르는 제안서</figcaption>
+        </figure>
+
+        <figure class="feature-card card-compare">
+          <img class="card-photo" src="assets/img/section2/compare.jpg" alt="겹쳐 놓은 제안서 문서" loading="lazy" />
+          <figcaption class="card-pill">간편한 제안서 비교</figcaption>
+        </figure>
+
+        <figure class="feature-card card-ai">
+          <figcaption class="card-pill">플랜을 돕는 AI 제안 도우미</figcaption>
+        </figure>
+        <img class="feature-robot" src="assets/img/section2/robot.png" width="426" height="240" alt="" loading="lazy" />
+
+        <figure class="feature-card card-consult">
+          <img class="card-photo" src="assets/img/section2/consult.jpg" alt="고객과 상담하며 태블릿으로 제안서를 보여 주는 설계사" loading="lazy" />
+          <figcaption class="card-pill">고객이 직접 고르는 제안서</figcaption>
+        </figure>
+
+        <div class="feature-block" aria-hidden="true"></div>
+      </div>
+    </section>
   </main>
 
   <script type="module">
-    import './dist/bodaeri-character.min.js?v=13'; // ?v= 를 올리면 브라우저가 새 파일을 받습니다
+    import './dist/bodaeri-character.min.js?v=14'; // ?v= 를 올리면 브라우저가 새 파일을 받습니다
     const hero = document.getElementById('hero');
     const stage = hero.querySelector('.hero-stage');
     const character = hero.querySelector('bodaeri-character');
