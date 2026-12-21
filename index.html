@@ -4,12 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>보대리 · 클로징까지 단, 5분!</title>
-  <meta name="claude:search" content="보대리 서비스 메인 화면 히어로 시안입니다. 청록색 배경에서 헬멧을 쓴 3D 마스코트 캐릭터가 멀리서 걸어 나와 손을 흔들며 인사하고, 왼쪽에 큰 제목, 오른쪽에 무료체험 버튼이 있습니다. 캐릭터를 누르면 다시 인사합니다. 랜딩 페이지, 3D 마스코트 애니메이션 데모." />
+  <meta name="claude:search" content="보대리 서비스 메인 화면 히어로 시안입니다. 청록색 배경에서 헬멧을 쓴 마스코트 캐릭터가 손을 흔들며 인사하고 눈과 몸이 마우스를 따라 움직이며, 왼쪽에 큰 제목, 오른쪽에 무료체험 버튼이 있습니다. 캐릭터를 누르면 다시 인사합니다. 랜딩 페이지, 마스코트 애니메이션 데모." />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css" />
   <link rel="stylesheet" href="css/style.css" />
-  <!-- 3D 모델 파일을 미리 받아 두어 등장이 빨라지게 합니다 -->
-  <link rel="preload" href="dist/character.glb" as="fetch" type="model/gltf-binary" crossorigin />
 </head>
 <body>
   <header class="site-header">
@@ -28,13 +26,8 @@
 
   <main>
     <section class="hero" id="hero">
-      <!-- 3D 캐릭터: 히어로 전체를 덮고 글자 뒤에 깔립니다 -->
-      <bodaeri-character
-        class="hero-character"
-        src="dist/character.glb"
-        poster="dist/character.png"
-        bg-color="#367c7c">
-      </bodaeri-character>
+      <!-- 캐릭터: 원본 이미지를 몸·손·눈 레이어로 나눠 움직입니다 -->
+      <bodaeri-character class="hero-character" src="dist/character/"></bodaeri-character>
 
       <div class="hero-inner">
         <div class="hero-copy">
@@ -58,8 +51,7 @@
     const character = hero.querySelector('bodaeri-character');
     const show = () => hero.classList.add('is-ready');
     character.addEventListener('ready', show);
-    character.addEventListener('fallback', show);
-    setTimeout(show, 2500); // 모델이 늦게 오더라도 글자는 먼저 보이게
+    setTimeout(show, 1500); // 이미지가 늦게 오더라도 글자는 먼저 보이게
   </script>
 </body>
 </html>
