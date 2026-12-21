@@ -275,11 +275,14 @@ class BodaeriCharacter extends HTMLElement {
       aimBone(lUpperArm, lForeArm, toWorld(0.2, -1, 0.04), 1);
       aimBone(lForeArm, childOf(lForeArm, lHand), toWorld(0.08, -1, 0.14), 1);
     };
+    // 인사 자세: 팔꿈치를 굽혀 손을 앞쪽 볼 옆으로 올리고, 팔뚝을 좌우로 흔듭니다.
+    // 머리가 크고 팔이 짧은 캐릭터라 손을 머리 위·옆으로 올리면 어색해서 앞쪽에서 흔듭니다.
+    const WAVE = { upper: [-0.62, -0.05, 0.78], fore: [-0.18, 0.9, 0.42], swing: 0.38, speed: 9 };
     const proceduralWave = (t, weight) => {
       if (!rUpperArm || !rForeArm || weight <= 0) return;
-      const swing = Math.sin(t * 10) * 0.42;
-      aimBone(rUpperArm, rForeArm, toWorld(-0.85, 0.32, 0.25), weight);
-      aimBone(rForeArm, childOf(rForeArm, rHand), toWorld(-0.05 + swing, 1, 0.25), weight);
+      const swing = Math.sin(t * WAVE.speed) * WAVE.swing;
+      aimBone(rUpperArm, rForeArm, toWorld(...WAVE.upper), weight);
+      aimBone(rForeArm, childOf(rForeArm, rHand), toWorld(WAVE.fore[0] + swing, WAVE.fore[1], WAVE.fore[2]), weight);
     };
 
     // ---------- 크기 ----------
@@ -374,17 +377,20 @@ class BodaeriCharacter extends HTMLElement {
         if (walkAction) walkAction.timeScale = 1.15 * (1 - 0.6 * Math.pow(p, 3));
         if (p >= 1) startWave();
       } else if (phase === 'wave') {
-        actor.position.y = 0;
-        actor.rotation.z = 0;
         if (!waveAction) {
           const up = Math.min(phaseTime / 0.35, 1);
           const down = Math.min(Math.max((config.waveDuration - phaseTime) / 0.5, 0), 1);
           waveWeight = Math.min(up, down);
         }
+        // 인사하는 동안 손 쪽으로 몸을 살짝 기울이고, 흔드는 박자에 맞춰 통통 튀기
+        const ease = waveAction ? 1 : waveWeight;
+        actor.rotation.z = 0.07 * ease;
+        actor.position.y = Math.abs(Math.sin(phaseTime * WAVE.speed)) * 0.012 * ease;
         turnFollow = 0.3;
         if (phaseTime >= (waveAction ? waveClip.duration : config.waveDuration)) startIdle();
       } else {
         actor.position.y = Math.sin(elapsed * 2) * 0.012;
+        actor.rotation.z *= 1 - Math.min(dt * 6, 1);
         turnFollow = 1;
       }
 

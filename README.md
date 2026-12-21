@@ -197,4 +197,5 @@ npm run serve   # http://localhost:8000 에서 데모 페이지(index.html) 보�
 
 - `src/bodaeri-character.js`: 컴포넌트 소스
 - `assets/`: 원본 모델과 이미지. 모델은 Meshy 7(Higgsfield)로 생성했고, 텍스처를 1024px WebP로 줄였습니다.
+- `tools/fix-head-weights.mjs`: 자동 리깅이 헬멧·귀를 어깨·팔 뼈에 잘못 연결해, 팔을 들면 귀가 찌그러지던 문제를 고친 스크립트입니다. 목 위쪽을 모두 머리 뼈에 다시 연결합니다. 모델을 새로 만들면 `npm run fix-weights` 후 `npm run build`를 하세요.
 - `index.html`, `css/style.css`: 데모 히어로 페이지

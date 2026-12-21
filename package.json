@@ -6,10 +6,13 @@
   "type": "module",
   "scripts": {
     "build": "esbuild src/bodaeri-character.js --bundle --minify --format=esm --target=es2020 --legal-comments=eof --outfile=dist/bodaeri-character.min.js && cp assets/character.glb assets/character.png dist/",
-    "serve": "python3 -m http.server 8000"
+    "serve": "python3 -m http.server 8000",
+    "fix-weights": "node tools/fix-head-weights.mjs assets/character.glb assets/character.glb"
   },
   "devDependencies": {
     "esbuild": "^0.24.0",
-    "three": "0.170.0"
+    "three": "0.170.0",
+    "@gltf-transform/core": "^4.0.0",
+    "@gltf-transform/extensions": "^4.0.0"
   }
 }
