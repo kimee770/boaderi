@@ -65,11 +65,11 @@
       line.replaceChildren(sr, chars);
     }
 
-    // 캐릭터가 나타나면 글자와 버튼 등장
+    // 캐릭터가 쿵 착지하는 순간 글자와 버튼 등장
     let readyAt = 0;
     const show = () => { if (!readyAt) { readyAt = performance.now(); hero.classList.add('is-ready'); } };
-    character.addEventListener('ready', show);
-    setTimeout(show, 1500); // 이미지가 늦게 오더라도 글자는 먼저 보이게
+    character.addEventListener('land', show);
+    setTimeout(show, 2500); // 이미지가 늦게 오더라도 글자는 먼저 보이게
 
     // 캐릭터가 손 인사할 때마다 "단, 5분!"도 깡총 (첫 등장 애니메이션이 끝난 뒤부터)
     const cheerLine = hero.querySelector('.line-2');

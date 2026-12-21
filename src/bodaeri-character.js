@@ -2,7 +2,7 @@
  * <bodaeri-character> — 보대리 캐릭터 웹 컴포넌트 (원본 이미지 그대로, 2D)
  *
  * 원본 캐릭터 이미지를 몸·손·눈 레이어로 나눠 움직입니다. 캐릭터 모양은 원본과 똑같습니다.
- *   - 처음 나타날 때 통 튀어나오며 손을 흔들어 인사
+ *   - 처음 나타날 때 하늘에서 떨어져 쿵 착지 → 웅크렸다가 일어나서 손 인사
  *   - 마우스(손가락)를 따라 눈동자와 몸이 살짝 움직임
  *   - 가끔 눈을 깜빡이고, 숨 쉬듯 들썩임
  *   - 캐릭터를 누르면 다시 손 인사
@@ -15,10 +15,11 @@
  *   src       레이어 이미지 폴더 (base.png, hand.png, eye-l.png, eye-r.png). 기본 "character/"
  *   alt       캐릭터 설명 (스크린 리더용). 기본 "손을 흔들며 인사하는 보대리 캐릭터"
  *   autoplay  "false"면 처음 인사를 하지 않음
+ *   intro     처음 등장 방식. "drop"(기본, 하늘에서 착지) 또는 "pop"(제자리에서 통 튀어나옴)
  *
  * 크기: 높이(height)만 정하면 너비는 원본 비율(630:776)로 맞춰집니다.
  *
- * 이벤트: ready(이미지 준비 완료), wave(인사 시작)
+ * 이벤트: ready(이미지 준비 완료), land(등장 착지 순간), wave(인사 시작)
  * 메서드: wave()  다시 손 인사
  */
 
@@ -37,11 +38,16 @@ const TEMPLATE = `
     .stage { position: absolute; inset: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
     /* 바닥 그림자: 넓고 옅은 바닥 그림자 + 발바닥마다 진한 접지 그림자.
        캐릭터가 비스듬히 서 있어서 왼발(뒤쪽, 원본 y≈726)이 오른발(y≈749)보다 높게 닿습니다. */
-    .shadow { position: absolute; inset: 0; pointer-events: none; transition: transform .3s; }
+    .shadow { position: absolute; inset: 0; pointer-events: none; transition: transform .3s; transform-origin: 58% 95%; }
     .shadow i { position: absolute; display: block; border-radius: 50%; }
     .shadow .floor { left: 24%; width: 62%; top: 90.5%; height: 9%; background: radial-gradient(closest-side, rgba(0,35,35,.42), rgba(0,35,35,.18) 60%, rgba(0,35,35,0)); }
     .shadow .foot-l { left: 32%; width: 24.5%; top: 91.3%; height: 4.6%; background: radial-gradient(closest-side, rgba(0,25,25,.78), rgba(0,25,25,.42) 55%, rgba(0,25,25,0)); }
     .shadow .foot-r { left: 57.5%; width: 23.5%; top: 94.1%; height: 4.8%; background: radial-gradient(closest-side, rgba(0,25,25,.8), rgba(0,25,25,.45) 55%, rgba(0,25,25,0)); }
+    /* 착지 효과: 바닥 충격파 + 먼지 */
+    .fx { position: absolute; inset: 0; pointer-events: none; }
+    .fx i { position: absolute; display: block; border-radius: 50%; opacity: 0; }
+    .fx .ring { left: 16%; width: 76%; top: 88.5%; height: 12%; border: 3px solid rgba(255,255,255,.75); box-sizing: border-box; }
+    .fx .dust { width: 13%; aspect-ratio: 1; background: radial-gradient(closest-side, rgba(255,255,255,.95), rgba(225,245,244,.6) 45%, rgba(225,245,244,0)); }
     .look, .breathe, .bounce { position: absolute; inset: 0; transform-origin: 50% 100%; }
     .breathe { animation: breathe 3.4s ease-in-out infinite; }
     img { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; pointer-events: none; }
@@ -54,6 +60,7 @@ const TEMPLATE = `
   </style>
   <div class="stage" role="img">
     <div class="shadow"><i class="floor"></i><i class="foot-l"></i><i class="foot-r"></i></div>
+    <div class="fx"><i class="ring"></i>${'<i class="dust"></i>'.repeat(8)}</div>
     <div class="look">
       <div class="bounce">
         <div class="breathe">
@@ -160,8 +167,19 @@ class BodaeriCharacter extends HTMLElement {
     this._stage.addEventListener('click', onClick);
     this._cleanup.push(() => this._stage.removeEventListener('click', onClick));
 
-    // ---------- 처음 등장: 통 튀어나와 인사 ----------
-    if (reduceMotion) return;
+    // ---------- 처음 등장 ----------
+    const land = () => this.dispatchEvent(new CustomEvent('land'));
+    if (reduceMotion) { land(); return; }
+    const drop = this.getAttribute('intro') !== 'pop';
+    const waveDelay = drop ? this._introDrop(land) : this._introPop(land);
+    if (this.getAttribute('autoplay') !== 'false') {
+      const t = setTimeout(() => this.wave(), waveDelay);
+      this._cleanup.push(() => clearTimeout(t));
+    }
+  }
+
+  // 제자리에서 통 튀어나오기. 인사 시작까지 걸리는 시간(ms)을 돌려줍니다.
+  _introPop(land) {
     this._bounce.animate(
       [
         { transform: 'translateY(6%) scale(0.86)', opacity: 0 },
@@ -170,10 +188,85 @@ class BodaeriCharacter extends HTMLElement {
       ],
       { duration: 650, easing: 'cubic-bezier(.3,.7,.4,1)' }
     );
-    if (this.getAttribute('autoplay') !== 'false') {
-      const t = setTimeout(() => this.wave(), 450);
-      this._cleanup.push(() => clearTimeout(t));
-    }
+    const t = setTimeout(land, 400);
+    this._cleanup.push(() => clearTimeout(t));
+    return 450;
+  }
+
+  // 하늘에서 떨어져 쿵 → 웅크림(눈 감음) → 천천히 일어나기. 인사 시작까지 걸리는 시간(ms)을 돌려줍니다.
+  _introDrop(land) {
+    const D = 1500, IMPACT = 0.28;                 // 전체 길이, 착지 시점(비율)
+    const r = this.getBoundingClientRect();
+    const fall = -(Math.max(r.bottom, r.height) + 40); // 화면 위쪽 밖에서 출발
+    const easeIn = 'cubic-bezier(.55,0,1,.45)', easeOut = 'cubic-bezier(.2,.8,.3,1)';
+
+    // 몸: 낙하(세로로 늘어남) → 착지하며 꾹 눌림 → 웅크린 채 버팀 → 일어나며 살짝 늘었다 제자리
+    this._bounce.animate([
+      { transform: `translateY(${fall}px) scale(0.92, 1.1)`, easing: easeIn },
+      { transform: 'translateY(0) scale(0.92, 1.1)', offset: IMPACT, easing: easeOut },
+      { transform: 'translateY(0) scale(1.22, 0.68)', offset: 0.36 },
+      { transform: 'translateY(0) scale(1.17, 0.73)', offset: 0.42 },
+      { transform: 'translateY(0) scale(1.15, 0.75)', offset: 0.6, easing: easeOut },
+      { transform: 'translateY(0) scale(0.96, 1.06)', offset: 0.83 },
+      { transform: 'translateY(0) scale(1.02, 0.98)', offset: 0.92 },
+      { transform: 'translateY(0) scale(1, 1)' },
+    ], { duration: D });
+
+    // 웅크린 동안 눈을 꼭 감았다가 일어나며 뜸
+    this._eyeImgs.forEach((img) => img.animate([
+      { transform: 'scaleY(1)' },
+      { transform: 'scaleY(1)', offset: IMPACT },
+      { transform: 'scaleY(0.1)', offset: 0.33 },
+      { transform: 'scaleY(0.1)', offset: 0.62 },
+      { transform: 'scaleY(1)', offset: 0.7 },
+      { transform: 'scaleY(1)' },
+    ], { duration: D }));
+
+    // 그림자: 떨어질수록 커지고 진해짐, 착지 때 퍼짐
+    this._shadow.animate([
+      { scale: '0.25', opacity: 0.15, easing: easeIn },
+      { scale: '1.05', opacity: 1, offset: IMPACT },
+      { scale: '1.18', opacity: 1, offset: 0.36 },
+      { scale: '1.12', opacity: 1, offset: 0.6 },
+      { scale: '1', opacity: 1, offset: 0.85 },
+      { scale: '1', opacity: 1 },
+    ], { duration: D });
+
+    // 착지 순간: 충격파 + 먼지 + 흔들림
+    const impactAt = D * IMPACT;
+    const fx = { delay: impactAt, easing: 'cubic-bezier(.1,.7,.3,1)' };
+    const ring = this.$('.ring');
+    ring.style.borderWidth = `${Math.max(2, this.clientHeight * 0.006)}px`;
+    ring.animate(
+      [{ transform: 'scale(0.3)', opacity: 0.95 }, { transform: 'scale(1.6)', opacity: 0 }],
+      { ...fx, duration: 700 }
+    );
+    const h = this.clientHeight;
+    const feet = [[0.44, 0.93], [0.69, 0.965]];       // 왼발·오른발 위치 (가로, 세로 비율)
+    this.shadowRoot.querySelectorAll('.dust').forEach((d, i) => {
+      const [fx0, fy0] = feet[i % 2];
+      const dir = i % 4 < 2 ? -1 : 1;                 // 반은 왼쪽, 반은 오른쪽으로
+      const spread = 0.12 + (i % 3) * 0.07;
+      d.style.left = `${fx0 * 100 - 6.5}%`;
+      d.style.top = `${fy0 * 100 - 7}%`;
+      d.animate([
+        { transform: 'translate(0,0) scale(0.5)', opacity: 0.9 },
+        { transform: `translate(${dir * spread * h}px, ${-(0.03 + (i % 3) * 0.025) * h}px) scale(${1.4 + (i % 2) * 0.6})`, opacity: 0 },
+      ], { ...fx, duration: 650 + (i % 3) * 120 });
+    });
+    const k = h / 600;                               // 캐릭터 크기에 비례한 흔들림
+    this._stage.animate([
+      { translate: '0 0' },
+      { translate: `${-5 * k}px ${4 * k}px` },
+      { translate: `${4 * k}px ${-3 * k}px` },
+      { translate: `${-3 * k}px ${2 * k}px` },
+      { translate: `${2 * k}px 0` },
+      { translate: '0 0' },
+    ], { duration: 320, delay: impactAt });
+
+    const t = setTimeout(land, impactAt);
+    this._cleanup.push(() => clearTimeout(t));
+    return D - 50;                                   // 다 일어나자마자 손 인사
   }
 
   wave() {
