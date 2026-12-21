@@ -1,0 +1,15 @@
+{
+  "name": "bodaeri-character",
+  "version": "1.0.0",
+  "private": true,
+  "description": "보대리 3D 캐릭터 웹 컴포넌트 <bodaeri-character>",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/bodaeri-character.js --bundle --minify --format=esm --target=es2020 --legal-comments=eof --outfile=dist/bodaeri-character.min.js && cp assets/character.glb assets/character.png dist/",
+    "serve": "python3 -m http.server 8000"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "three": "0.170.0"
+  }
+}

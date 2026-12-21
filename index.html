@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link rel="stylesheet" href="css/style.css" />
   <!-- 3D 모델 파일을 미리 받아 두어 등장이 빨라지게 합니다 -->
-  <link rel="preload" href="assets/character.glb" as="fetch" type="model/gltf-binary" crossorigin />
+  <link rel="preload" href="dist/character.glb" as="fetch" type="model/gltf-binary" crossorigin />
 </head>
 <body>
   <header class="site-header">
@@ -27,13 +27,13 @@
 
   <main>
     <section class="hero" id="hero">
-      <!-- 3D 캐릭터가 그려지는 캔버스 (히어로 전체를 덮고, 글자 뒤에 깔림) -->
-      <canvas class="hero-canvas" id="hero-canvas" aria-hidden="true"></canvas>
-
-      <!-- 3D를 쓸 수 없을 때(WebGL 미지원·모델 없음) 보여 줄 2D 캐릭터 -->
-      <div class="hero-fallback" aria-hidden="true">
-        <img src="assets/character.png" alt="" />
-      </div>
+      <!-- 3D 캐릭터: 히어로 전체를 덮고 글자 뒤에 깔립니다 -->
+      <bodaeri-character
+        class="hero-character"
+        src="dist/character.glb"
+        poster="dist/character.png"
+        bg-color="#367c7c">
+      </bodaeri-character>
 
       <div class="hero-inner">
         <div class="hero-copy">
@@ -50,14 +50,15 @@
     </section>
   </main>
 
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "./vendor/three/build/three.module.min.js",
-        "three/addons/": "./vendor/three/examples/jsm/"
-      }
-    }
+  <script type="module">
+    import './dist/bodaeri-character.min.js';
+    // 캐릭터가 준비되면(또는 2D로 대체되면) 글자와 버튼을 띄웁니다
+    const hero = document.getElementById('hero');
+    const character = hero.querySelector('bodaeri-character');
+    const show = () => hero.classList.add('is-ready');
+    character.addEventListener('ready', show);
+    character.addEventListener('fallback', show);
+    setTimeout(show, 2500); // 모델이 늦게 오더라도 글자는 먼저 보이게
   </script>
-  <script type="module" src="js/hero3d.js"></script>
 </body>
 </html>
