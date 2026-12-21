@@ -15,6 +15,7 @@
  *   src       레이어 이미지 폴더 (base.png, hand.png, eye-l.png, eye-r.png). 기본 "character/"
  *   alt       캐릭터 설명 (스크린 리더용). 기본 "손을 흔들며 인사하는 보대리 캐릭터"
  *   autoplay  "false"면 처음 인사를 하지 않음
+ *   intro     "none"이면 등장 애니메이션 없이 바로 서 있음 (영상 끝 프레임과 이어 붙일 때)
  *
  * 크기: 높이(height)만 정하면 너비는 원본 비율(630:776)로 맞춰집니다.
  *

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>보대리 등장</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0F9F95; overflow: hidden; }
+  body { display: grid; place-items: center; font-family: "Wanted Sans", system-ui, sans-serif; }
+
+  /* 1920×1080 무대를 화면에 맞춰 축소 (영상 좌표 그대로 사용) */
+  .stage {
+    position: relative; width: 1920px; height: 1080px; flex: none;
+    background: #0F9F95; transform-origin: center;
+    transform: scale(var(--s, 1));
+  }
+
+  /* 영상 끝 프레임과 같은 자리: 가운데, 위 170px, 높이 760px */
+  .stage bodaeri-character {
+    position: absolute; left: 50%; top: 170px; height: 760px;
+    transform: translateX(-50%); z-index: 1;
+  }
+  .stage video {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    z-index: 2; background: #0F9F95;
+  }
+  .stage.done video { display: none; }
+
+  .start {
+    position: absolute; inset: 0; z-index: 3; border: 0; cursor: pointer;
+    background: #0F9F95; color: #fff; display: grid; place-items: center;
+  }
+  .start span {
+    font-size: 40px; font-weight: 700; padding: 28px 64px; border-radius: 999px;
+    background: rgba(255,255,255,.16); box-shadow: inset 0 0 0 3px rgba(255,255,255,.6);
+  }
+  .start:hover span { background: rgba(255,255,255,.26); }
+  .stage.playing .start, .stage.done .start { display: none; }
+
+  .replay {
+    position: absolute; right: 48px; bottom: 40px; z-index: 3; display: none;
+    font: 600 24px/1 inherit; color: #fff; background: rgba(0,0,0,.18);
+    border: 0; border-radius: 999px; padding: 16px 28px; cursor: pointer;
+  }
+  .stage.done .replay { display: block; }
+</style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <bodaeri-character src="dist/character/" autoplay="false" intro="none"
+      alt="보대리 캐릭터: 마우스를 따라 보고, 누르면 손을 흔듭니다"></bodaeri-character>
+    <video id="intro" src="assets/intro/landing-final.mp4" playsinline preload="auto"></video>
+    <button class="start" id="start" type="button"><span>▶ 보대리 부르기</span></button>
+    <button class="replay" id="replay" type="button">↺ 다시 보기</button>
+  </div>
+
+<script type="module">
+  import './dist/bodaeri-character.min.js?v=8';
+
+  const stage = document.getElementById('stage');
+  const video = document.getElementById('intro');
+  const ch = stage.querySelector('bodaeri-character');
+
+  // 화면 크기에 맞춘 축소 비율
+  const fit = () => stage.style.setProperty('--s', Math.min(innerWidth / 1920, innerHeight / 1080));
+  fit(); addEventListener('resize', fit);
+
+  const play = () => {
+    stage.classList.remove('done');
+    stage.classList.add('playing');
+    video.currentTime = 0;
+    video.muted = false;
+    video.play().catch(() => { video.muted = true; video.play(); });
+  };
+
+  // 영상이 끝나면 같은 자리의 인터랙티브 캐릭터로 교체
+  video.addEventListener('ended', () => {
+    stage.classList.remove('playing');
+    stage.classList.add('done');
+  });
+
+  document.getElementById('start').addEventListener('click', play);
+  document.getElementById('replay').addEventListener('click', play);
+
+  // 모션 줄이기 설정이면 영상 없이 캐릭터만
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) stage.classList.add('done');
+</script>
+</body>
+</html>
