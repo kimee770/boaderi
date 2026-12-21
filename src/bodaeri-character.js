@@ -31,7 +31,7 @@ const EYES = [
   { name: 'eye-r', origin: '68.32% 37.04%' },
 ];
 // 마우스를 따라가는 정도 (원본 px, 도). 눈 모양은 그대로 두고 눈동자만 눈 안에서 움직입니다.
-const LOOK = { pupilX: 4, pupilY: 4.5, bodyTurn: 2.2, bodyShift: 6 };
+const LOOK = { pupilX: 5.5, pupilY: 6, bodyTurn: 2.2, bodyShift: 6 };
 const PUPIL_SCALE = 0.9; // 눈 안에서 움직일 눈동자 크기 (눈 전체 대비)
 
 const TEMPLATE = `
