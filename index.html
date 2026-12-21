@@ -48,12 +48,37 @@
 
   <script type="module">
     import './dist/bodaeri-character.min.js';
-    // 캐릭터가 나타나면 글자와 버튼을 띄웁니다
     const hero = document.getElementById('hero');
     const character = hero.querySelector('bodaeri-character');
-    const show = () => hero.classList.add('is-ready');
+
+    // 제목을 한 글자씩 나눕니다. 화면 낭독기는 숨긴 원문(.sr-only)을 읽습니다.
+    for (const line of hero.querySelectorAll('.hero-title > span')) {
+      const text = line.textContent.trim();
+      const sr = Object.assign(document.createElement('span'), { className: 'sr-only', textContent: text });
+      const chars = document.createElement('span');
+      chars.setAttribute('aria-hidden', 'true');
+      [...text].forEach((ch, i) => {
+        const c = Object.assign(document.createElement('span'), { className: 'char', textContent: ch });
+        c.style.setProperty('--i', i);
+        chars.append(c);
+      });
+      line.replaceChildren(sr, chars);
+    }
+
+    // 캐릭터가 나타나면 글자와 버튼 등장
+    let readyAt = 0;
+    const show = () => { if (!readyAt) { readyAt = performance.now(); hero.classList.add('is-ready'); } };
     character.addEventListener('ready', show);
     setTimeout(show, 1500); // 이미지가 늦게 오더라도 글자는 먼저 보이게
+
+    // 캐릭터가 손 인사할 때마다 "단, 5분!"도 깡총 (첫 등장 애니메이션이 끝난 뒤부터)
+    const cheerLine = hero.querySelector('.line-2');
+    character.addEventListener('wave', () => {
+      if (!readyAt || performance.now() - readyAt < 2200) return;
+      cheerLine.classList.remove('is-cheer');
+      void cheerLine.offsetWidth; // 애니메이션을 처음부터 다시
+      cheerLine.classList.add('is-cheer');
+    });
   </script>
 </body>
 </html>

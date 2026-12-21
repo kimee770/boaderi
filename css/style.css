@@ -91,7 +91,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 .hero-eyebrow,
-.hero-title span,
+.hero-title > span,
 .hero-cta {
   position: absolute;
   z-index: 2;
@@ -126,10 +126,61 @@ a { color: inherit; text-decoration: none; }
 }
 .btn-cta:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15); }
 
-/* 글자·버튼은 캐릭터가 나타난 뒤 살짝 늦게 등장 */
-.hero-eyebrow, .hero-title span, .hero-cta { opacity: 0; translate: 0 16px; transition: opacity 0.8s ease, translate 0.8s ease; }
-.hero.is-ready :is(.hero-eyebrow, .hero-title span) { opacity: 1; translate: none; transition-delay: 0.3s; }
-.hero.is-ready .hero-cta { opacity: 1; translate: none; transition-delay: 0.6s; }
+/* ---------- 글자 애니메이션 ----------
+   캐릭터가 나타나면(.is-ready) 소개 문구 → 제목 한 글자씩 → "단, 5분!" 톡 → 버튼 순서로 등장.
+   제목 글자는 페이지 스크립트가 .char 로 나눠 줍니다(--i: 줄 안의 글자 순서). */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.hero-title .char { display: inline-block; white-space: pre; }
+.hero-title .line-1   { --d: 0.25s; }
+.hero-title .line-mid { --d: 0.6s; }
+.hero-title .line-2   { --d: 1s; }
+
+.hero:not(.is-ready) :is(.hero-eyebrow, .hero-title .char, .hero-cta) { opacity: 0; }
+
+.hero.is-ready .hero-eyebrow { animation: eyebrow-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.hero.is-ready .hero-title .char {
+  animation: char-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--d) + var(--i) * 45ms);
+}
+.hero.is-ready .hero-title .line-2 .char {
+  animation-name: char-pop;
+  animation-duration: 0.75s;
+  animation-delay: calc(var(--d) + var(--i) * 70ms);
+}
+.hero.is-ready .hero-cta { animation: cta-in 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 1.6s both; }
+
+/* 캐릭터가 손 인사할 때마다 "단, 5분!"이 한 글자씩 깡총 */
+.hero.is-ready .hero-title .line-2.is-cheer .char {
+  animation: char-jump 0.6s ease both;
+  animation-delay: calc(var(--i) * 55ms);
+}
+
+@keyframes eyebrow-in {
+  from { opacity: 0; letter-spacing: 0.3em; translate: 0 10px; }
+  to   { opacity: 1; letter-spacing: normal; translate: none; }
+}
+@keyframes char-rise {
+  from { opacity: 0; transform: translateY(0.6em) rotate(8deg); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes char-pop {
+  0%   { opacity: 0; transform: translateY(0.35em) scale(0.3); }
+  55%  { opacity: 1; transform: translateY(-0.1em) scale(1.15); }
+  80%  { transform: translateY(0.02em) scale(0.97); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes char-jump {
+  0%, 100% { transform: none; }
+  40%      { transform: translateY(-0.18em) rotate(-4deg); }
+}
+@keyframes cta-in {
+  0%   { opacity: 0; translate: 0 20px; scale: 0.9; }
+  60%  { opacity: 1; translate: 0 -3px; scale: 1.03; }
+  100% { opacity: 1; translate: none; scale: 1; }
+}
 
 /* ---------- 모바일: 글 → 버튼 → 캐릭터 순서로 세로 배치 ---------- */
 @media (max-width: 760px) {
@@ -143,16 +194,16 @@ a { color: inherit; text-decoration: none; }
     align-items: flex-start;
     padding: 40px 24px 0;
   }
-  .hero-eyebrow, .hero-title span, .hero-cta { position: static; }
+  .hero-eyebrow, .hero-title > span, .hero-cta { position: static; }
   /* 캐릭터는 내부 레이어의 기준점이라 static 대신 relative, 데스크톱 좌표는 해제 */
   .hero-character { position: relative; inset: auto; order: 1; }
   .hero-eyebrow { font-size: 15px; margin-bottom: 10px; }
-  .hero-title span { display: block; }
+  .hero-title > span { display: block; }
   .hero-cta { margin-top: 24px; }
   .btn-cta { font-size: 18px; line-height: 24px; padding: 14px 24px; }
   .hero-character { align-self: center; height: 360px; margin-top: 24px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-eyebrow, .hero-title span, .hero-cta { transition: none; }
+  .hero :is(.hero-eyebrow, .hero-title .char, .hero-cta) { animation: none !important; opacity: 1 !important; }
 }
