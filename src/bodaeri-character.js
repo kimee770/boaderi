@@ -12,7 +12,7 @@
  *   <bodaeri-character src="/bodaeri/character/" style="height: 600px"></bodaeri-character>
  *
  * 속성
- *   src       레이어 이미지 폴더 (base.png, hand.png, eye-l.png, eye-r.png). 기본 "character/"
+ *   src       레이어 이미지 폴더 (base.png, hand.png, eye-l.png, eye-r.png, eye-l-ball.png, eye-r-ball.png, eye-l-pupil.png, eye-r-pupil.png). 기본 "character/"
  *   alt       캐릭터 설명 (스크린 리더용). 기본 "손을 흔들며 인사하는 보대리 캐릭터"
  *   autoplay  "false"면 처음 인사를 하지 않음
  *   intro     "none"이면 등장 애니메이션 없이 바로 서 있음 (영상 끝 프레임과 이어 붙일 때)
@@ -30,7 +30,9 @@ const EYES = [
   { name: 'eye-l', origin: '47.05% 32.08%' },
   { name: 'eye-r', origin: '68.32% 37.04%' },
 ];
-const LOOK = { eyeX: 7, eyeY: 5, bodyTurn: 2.2, bodyShift: 6 }; // 마우스를 따라가는 정도 (원본 px, 도)
+// 마우스를 따라가는 정도 (원본 px, 도). 눈 모양은 그대로 두고 눈동자만 눈 안에서 움직입니다.
+const LOOK = { pupilX: 6, pupilY: 6.5, bodyTurn: 2.2, bodyShift: 6 };
+const PUPIL_SCALE = 0.68; // 눈 안에서 움직일 눈동자 크기 (눈 전체 대비)
 
 const TEMPLATE = `
   <style>
@@ -46,7 +48,9 @@ const TEMPLATE = `
     .look, .breathe, .bounce { position: absolute; inset: 0; transform-origin: 50% 100%; }
     .breathe { animation: breathe 3.4s ease-in-out infinite; }
     img { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; pointer-events: none; }
-    .eyes { position: absolute; inset: 0; }
+    .eyes, .eye { position: absolute; inset: 0; }
+    /* 눈 모양(eye-*.png) 밖으로는 눈동자가 보이지 않게 잘라냅니다 */
+    .eye { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
     .hand { transform-origin: ${HAND_PIVOT}; }
     .stage { opacity: 0; }
     :host([data-state="ready"]) .stage { opacity: 1; }
@@ -59,7 +63,7 @@ const TEMPLATE = `
       <div class="bounce">
         <div class="breathe">
           <img class="base" alt="" />
-          <div class="eyes">${EYES.map((e) => `<img class="eye" data-name="${e.name}" style="transform-origin:${e.origin}" alt="" />`).join('')}</div>
+          <div class="eyes">${EYES.map((e) => `<div class="eye" data-name="${e.name}" style="transform-origin:${e.origin}"><img class="ball" alt="" /><img class="pupil" style="transform-origin:${e.origin}; transform:scale(${PUPIL_SCALE})" alt="" /></div>`).join('')}</div>
           <img class="hand" alt="" />
         </div>
       </div>
@@ -76,8 +80,8 @@ class BodaeriCharacter extends HTMLElement {
     this._stage = this.$('.stage');
     this._look = this.$('.look');
     this._bounce = this.$('.bounce');
-    this._eyes = this.$('.eyes');
-    this._eyeImgs = [...root.querySelectorAll('.eye')];
+    this._eyeEls = [...root.querySelectorAll('.eye')];
+    this._pupils = [...root.querySelectorAll('.pupil')];
     this._hand = this.$('.hand');
     this._shadow = this.$('.shadow');
     this._cleanup = [];
@@ -89,9 +93,17 @@ class BodaeriCharacter extends HTMLElement {
     const imgs = [
       [this.$('.base'), 'base.png'],
       [this._hand, 'hand.png'],
-      ...this._eyeImgs.map((img) => [img, `${img.dataset.name}.png`]),
+      ...this._eyeEls.flatMap((el) => [
+        [el.querySelector('.ball'), `${el.dataset.name}-ball.png`],
+        [el.querySelector('.pupil'), `${el.dataset.name}-pupil.png`],
+      ]),
     ];
     imgs.forEach(([img, file]) => { img.src = dir + file; });
+    this._eyeEls.forEach((el) => {
+      const url = `url("${dir}${el.dataset.name}.png")`;
+      el.style.webkitMaskImage = url;
+      el.style.maskImage = url;
+    });
     const token = (this._token = {});
     Promise.all(imgs.map(([img]) => img.decode())).then(() => {
       if (token !== this._token) return; // 그사이 화면에서 빠짐
@@ -139,7 +151,8 @@ class BodaeriCharacter extends HTMLElement {
       cur.x += (target.x - cur.x) * 0.12;
       cur.y += (target.y - cur.y) * 0.12;
       const px = this.clientHeight / SIZE.h; // 원본 1px이 화면에서 몇 px인지
-      this._eyes.style.transform = `translate(${cur.x * LOOK.eyeX * px}px, ${cur.y * LOOK.eyeY * px}px)`;
+      const pupil = `translate(${cur.x * LOOK.pupilX * px}px, ${cur.y * LOOK.pupilY * px}px) scale(${PUPIL_SCALE})`;
+      this._pupils.forEach((p) => { p.style.transform = pupil; });
       this._look.style.transform =
         `translateX(${cur.x * LOOK.bodyShift * px}px) rotate(${cur.x * LOOK.bodyTurn}deg)`;
       this._shadow.style.transform = `translateX(${cur.x * LOOK.bodyShift * 0.6 * px}px)`;
@@ -157,7 +170,7 @@ class BodaeriCharacter extends HTMLElement {
     // ---------- 눈 깜빡임 ----------
     let blinkTimer = 0;
     const blink = () => {
-      this._eyeImgs.forEach((img) => img.animate(
+      this._eyeEls.forEach((el) => el.animate(
         [{ transform: 'scaleY(1)' }, { transform: 'scaleY(0.08)' }, { transform: 'scaleY(1)' }],
         { duration: 170, easing: 'ease-in-out' }
       ));

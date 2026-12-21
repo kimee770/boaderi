@@ -5,6 +5,10 @@ assets/character.png 하나에서
   assets/2d/hand.png   흔들 손 (장갑 + 손목 띠)
   assets/2d/eye-l.png  왼쪽 눈 (화면 기준)
   assets/2d/eye-r.png  오른쪽 눈
+  assets/2d/eye-l-pupil.png, eye-r-pupil.png  눈동자(피부 테두리 없는 검은 부분)
+  assets/2d/eye-l-ball.png, eye-r-ball.png  눈 바탕(하이라이트를 지우고 살짝 밝힌 홍채색).
+      화면에서는 눈 바탕을 고정하고, 그 위의 눈(검은 동공 + 하이라이트)을 줄여서
+      눈 모양 안에서만 움직이게 해 '눈동자'가 굴러가는 것처럼 보이게 합니다.
 을 만듭니다. 모든 레이어는 원본과 같은 크기(630x776)라 그대로 겹치면 원본과 똑같습니다.
 """
 import numpy as np, cv2
@@ -43,6 +47,7 @@ n, lab, st, _ = cv2.connectedComponentsWithStats(dark)
 eyes = sorted([i for i in range(1, n) if 1000 < st[i, 4] < 2000], key=lambda i: st[i, 0])
 assert len(eyes) == 2, eyes
 eye_masks = []
+pupil_masks = []  # 피부 테두리 없이 까만 부분만 (움직이는 눈동자용)
 for i in eyes:
     m = (lab == i).astype(np.uint8)
     # 안쪽 하이라이트(흰 점)까지 포함하도록 구멍 메우기
@@ -50,6 +55,7 @@ for i in eyes:
     cv2.floodFill(ff, h2, (0, 0), 1)
     filled = m | (1 - ff)
     eye_masks.append(cv2.dilate(filled, np.ones((5, 5), np.uint8)) > 0)
+    pupil_masks.append(filled > 0)
 
 # ---------- 몸(base) ----------
 base = im.copy()
@@ -77,9 +83,33 @@ base[..., :3] = cv2.cvtColor(filled, cv2.COLOR_BGR2RGB)
 
 Image.fromarray(base).save(OUT + 'base.png', optimize=True)
 Image.fromarray(hand).save(OUT + 'hand.png', optimize=True)
-for name, m in zip(('eye-l', 'eye-r'), eye_masks):
+for name, m, pm in zip(('eye-l', 'eye-r'), eye_masks, pupil_masks):
     e = im.copy(); e[~m] = 0
     Image.fromarray(e).save(OUT + name + '.png', optimize=True)
+    # 눈 바탕: 하이라이트(밝은 점)를 어두운 색으로 메우고, 가운데가 조금 밝은 홍채 톤으로
+    ball = e.copy()
+    rgb = ball[..., :3].astype(np.float32)
+    ys, xs = np.nonzero(m)
+    cy, cx = ys.mean(), xs.mean()
+    ry, rx = (ys.max() - ys.min()) / 2, (xs.max() - xs.min()) / 2
+    yy, xx = np.mgrid[0:H, 0:W]
+    d = np.sqrt(((yy - cy) / ry) ** 2 + ((xx - cx) / rx) ** 2)
+    iris = np.array([84, 58, 44], np.float32)      # 짙은 갈색 홍채
+    rim = np.array([30, 20, 16], np.float32)       # 가장자리는 거의 검정
+    t = np.clip(d, 0, 1)[..., None]
+    col = iris * (1 - t) + rim * t
+    inside = m & (ball[..., 3] > 0)
+    keep_edge = inside & (rgb.mean(-1) > 120) & (d > 0.85)   # 피부와 닿는 바깥 테두리는 원본 유지
+    fill = inside & ~keep_edge
+    rgb[fill] = col[fill]
+    ball[..., :3] = rgb.astype(np.uint8)
+    Image.fromarray(ball).save(OUT + name + '-ball.png', optimize=True)
+    # 눈동자: 피부 테두리를 뺀 검은 부분 + 하이라이트, 가장자리는 부드럽게
+    pupil = im.copy()
+    a = cv2.GaussianBlur(cv2.erode(pm.astype(np.uint8) * 255, np.ones((3, 3), np.uint8)), (0, 0), 0.8)
+    pupil[..., 3] = np.minimum(pupil[..., 3], a)
+    pupil[a == 0] = 0
+    Image.fromarray(pupil).save(OUT + name + '-pupil.png', optimize=True)
     ys, xs = np.nonzero(m)
     print(name, 'center', round(xs.mean() / W * 100, 2), '%', round(ys.mean() / H * 100, 2), '%')
 print('hand pivot (wrist)', round(150 / W * 100, 2), '%', round(388 / H * 100, 2), '%')
