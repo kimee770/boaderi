@@ -1,0 +1,115 @@
+/**
+ * 사이트 전체 모션 (jeton.com을 따라 합니다)
+ *
+ * 1. 부드러운 스크롤: jeton.com과 같은 Lenis를 씁니다.
+ * 2. 두 번째 섹션(.feature): jeton.com 두 번째 블록(Introduction)과 같은 움직임.
+ *    섹션 맨 위를 T, 화면 높이를 vh라고 하면
+ *    - 제목: T-0.1vh ~ T+1.5vh 동안 2배 → 0.3배로 줄고, T+1.15vh ~ T+1.3vh 동안 사라집니다.
+ *    - 카드 5개: T-0.05vh ~ T+1.5vh 동안 FROM 위치에서 TO 위치로 화면을 가로질러 날아갑니다(power2.inOut).
+ *    - 마우스를 움직이면 카드마다 정해진 만큼 반대쪽으로 살짝 움직입니다(패럴랙스).
+ *    수치는 jeton.com을 1440x900 화면에서 잰 값입니다(kimee770/test 클론의 HeroIntroduction.tsx).
+ *
+ * 모션 줄이기 설정이면 부드러운 스크롤도, 섹션 모션도 끄고 디자인 배치 그대로 둡니다.
+ */
+import Lenis from 'lenis';
+
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- 작은 도우미 ----------
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const progress = (y, start, end) => clamp((y - start) / (end - start));
+const power2InOut = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+const docTop = (el) => el.getBoundingClientRect().top + window.scrollY;
+
+// ---------- 매 프레임 스크롤 위치를 알려 주는 스케줄러 ----------
+const listeners = new Set();
+const onFrame = (fn) => listeners.add(fn);
+
+function startLoop() {
+  const lenis = reduceMotion ? null : new Lenis({ autoRaf: false });
+  document.documentElement.classList.toggle('lenis', !!lenis);
+  let last = '';
+  const tick = (t) => {
+    lenis?.raf(t);
+    const f = { y: window.scrollY, vw: window.innerWidth, vh: window.innerHeight };
+    const key = `${f.y}|${f.vw}|${f.vh}`;
+    if (key !== last) {
+      last = key;
+      listeners.forEach((fn) => fn(f));
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+// ---------- 두 번째 섹션 ----------
+// 카드 순서: 태블릿(왼쪽 위), 제안서 비교(오른쪽 위), 상담(오른쪽 아래), 청록 블록(가운데 아래), AI 도우미(왼쪽 아래)
+// jeton.com의 카드 5개와 같은 자리·같은 순서입니다.
+const FROM = [
+  [-244.06, -213],
+  [264.43, -242],
+  [424, 232.38],
+  [-207, 271],
+  [-232, -2.5],
+];
+const TO = [
+  [352, 315.5],
+  [-375.5, 315],
+  [-409, -157],
+  [166.5, -277.5],
+  [591.5, 11.5],
+];
+/** 마우스 패럴랙스 세기 (화면 끝에서의 px) */
+const PARALLAX = [
+  [-24, -40],
+  [20, -12],
+  [18, -24],
+  [0, 0],
+  [-24, -24],
+];
+
+function setupFeature() {
+  const section = document.querySelector('.feature');
+  if (!section) return;
+  const title = section.querySelector('.feature-title');
+  const items = [...section.querySelectorAll('.feature-item')];
+  const flies = items.map((li) => li.querySelector('.feature-fly'));
+
+  // 처음엔 카드를 숨겼다가 섹션에 들어오면 보여 줍니다
+  flies.forEach((f) => { f.style.opacity = '0'; });
+
+  window.addEventListener('pointermove', (e) => {
+    const nx = e.clientX / window.innerWidth - 0.5;
+    const ny = e.clientY / window.innerHeight - 0.5;
+    items.forEach((li, i) => {
+      li.style.transform = `translate(${(PARALLAX[i][0] * nx * 2).toFixed(2)}px, ${(PARALLAX[i][1] * ny * 2).toFixed(2)}px)`;
+    });
+  }, { passive: true });
+
+  onFrame(({ y, vw, vh }) => {
+    const T = docTop(section);
+    const end = T + 1.5 * vh;
+
+    const s = lerp(2, 0.3, progress(y, T - 0.1 * vh, end));
+    const o = 1 - progress(y, T + 1.15 * vh, T + 1.3 * vh);
+    title.style.transform = `scale(${s.toFixed(4)})`;
+    title.style.opacity = String(o);
+
+    const sx = vw / 1440;
+    const sy = vh / 900;
+    const p = power2InOut(progress(y, T - 0.05 * vh, end));
+    const visible = y > T - 0.05 * vh;
+    flies.forEach((f, i) => {
+      const x = lerp(FROM[i][0], TO[i][0], p) * sx;
+      const yy = lerp(FROM[i][1], TO[i][1], p) * sy;
+      f.style.transform = `translate(${x.toFixed(2)}px, ${yy.toFixed(2)}px)`;
+      f.style.opacity = visible ? '1' : '0';
+    });
+  });
+}
+
+if (!reduceMotion) {
+  setupFeature();
+  startLoop();
+}

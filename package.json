@@ -6,10 +6,13 @@
   "type": "module",
   "scripts": {
     "split": "python3 tools/split-character.py",
-    "build": "esbuild src/bodaeri-character.js --bundle --minify --format=esm --target=es2020 --outfile=dist/bodaeri-character.min.js && rm -rf dist/character && mkdir -p dist/character && cp assets/2d/*.png dist/character/",
+    "build": "esbuild src/bodaeri-character.js --bundle --minify --format=esm --target=es2020 --outfile=dist/bodaeri-character.min.js && esbuild src/site-motion.js --bundle --minify --format=esm --target=es2020 --outfile=dist/site-motion.min.js && rm -rf dist/character && mkdir -p dist/character && cp assets/2d/*.png dist/character/",
     "serve": "python3 -m http.server 8000"
   },
   "devDependencies": {
     "esbuild": "^0.24.0"
+  },
+  "dependencies": {
+    "lenis": "1.3"
   }
 }

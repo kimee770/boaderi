@@ -238,20 +238,29 @@ a { color: inherit; text-decoration: none; }
   .hero :is(.hero-eyebrow, .hero-title .char, .hero-cta) { animation: none !important; opacity: 1 !important; }
 }
 
-/* ---------- 두 번째 섹션 (Figma 5:13, 1440 x 1121) ---------- */
+/* ---------- 두 번째 섹션 (Figma 5:13, 1440 x 1121) ----------
+   jeton.com 두 번째 블록처럼: 섹션이 길고(260vh), 안쪽 화면이 고정(sticky)된 채
+   스크롤 진행에 따라 제목과 카드가 움직입니다 (js: src/site-motion.js). */
 .feature {
   position: relative;
-  overflow: hidden;
-  container-type: inline-size;
+  height: 260vh;
   background: var(--white);
 }
-
+.feature-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
 .feature-stage {
-  --u: calc(min(100cqw, 1440px) / 1440);
+  /* 디자인(1440x1121)이 화면 너비와 높이 안에 모두 들어오게 맞춥니다 */
+  --u: min(100cqw / 1440, 100cqh / 1121);
   position: relative;
-  width: min(100%, 1440px);
-  aspect-ratio: 1440 / 1121;
-  margin: 0 auto;
+  width: calc(1440 * var(--u));
+  height: calc(1121 * var(--u));
 }
 
 .feature-title {
@@ -265,6 +274,8 @@ a { color: inherit; text-decoration: none; }
   text-align: center;
   white-space: nowrap;
   pointer-events: none;
+  transform-origin: 50% 49.5%; /* 두 줄 제목의 가운데 */
+  will-change: transform, opacity;
 }
 .feature-lead,
 .feature-punch {
@@ -286,11 +297,25 @@ a { color: inherit; text-decoration: none; }
   letter-spacing: calc(0.2326 * var(--u));
 }
 
-.feature-card {
+.feature-items { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+/* 바깥(li)은 마우스 따라 살짝, 안쪽(.feature-fly)은 스크롤에 따라 크게 움직입니다 */
+.feature-item {
   position: absolute;
-  margin: 0;
   width: calc(282 * var(--u));
   height: calc(282 * var(--u));
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.feature-fly { position: absolute; inset: 0; will-change: transform; }
+.item-tablet  { left: calc(139 * var(--u));  top: calc(72 * var(--u)); }
+.item-compare { left: calc(936 * var(--u));  top: calc(105 * var(--u)); z-index: 4; }
+.item-consult { left: calc(1018 * var(--u)); top: calc(681 * var(--u)); z-index: 2; }
+.item-block   { left: calc(574 * var(--u));  top: calc(768 * var(--u)); z-index: 5; }
+.item-ai      { left: calc(131 * var(--u));  top: calc(627 * var(--u)); z-index: 3; }
+
+.feature-card {
+  position: absolute;
+  inset: 0;
+  margin: 0;
   overflow: hidden;
   border-radius: calc(40 * var(--u));
   background: #cff0d8;
@@ -317,45 +342,55 @@ a { color: inherit; text-decoration: none; }
 }
 
 /* 왼쪽 위: 태블릿 */
-.card-tablet { left: calc(139 * var(--u)); top: calc(72 * var(--u)); }
-.card-tablet .card-photo {
+.item-tablet .card-photo {
   left: calc(-180 * var(--u)); top: calc(-74 * var(--u));
   width: calc(572 * var(--u)); height: calc(429 * var(--u));
   overflow: hidden;
 }
-.card-tablet .card-photo img {
+.item-tablet .card-photo img {
   position: absolute;
   left: 16.31%; top: 2.11%;
   width: 83.62%; height: 83.62%;
   max-width: none;
 }
-.card-tablet .card-pill { left: calc(15 * var(--u)); top: calc(218 * var(--u)); width: calc(251 * var(--u)); padding-left: calc(36 * var(--u)); }
+.item-tablet .card-pill { left: calc(15 * var(--u)); top: calc(218 * var(--u)); width: calc(251 * var(--u)); padding-left: calc(36 * var(--u)); }
 
 /* 오른쪽 위: 제안서 비교 */
-.card-compare { left: calc(936 * var(--u)); top: calc(105 * var(--u)); }
-.card-compare .card-photo { left: calc(-157 * var(--u)); top: calc(-5 * var(--u)); width: calc(595 * var(--u)); height: calc(330 * var(--u)); }
-.card-compare .card-pill { left: calc(67 * var(--u)); top: calc(218 * var(--u)); width: calc(158 * var(--u)); padding-left: calc(14 * var(--u)); }
+.item-compare .card-photo { left: calc(-157 * var(--u)); top: calc(-5 * var(--u)); width: calc(595 * var(--u)); height: calc(330 * var(--u)); }
+.item-compare .card-pill { left: calc(67 * var(--u)); top: calc(218 * var(--u)); width: calc(158 * var(--u)); padding-left: calc(14 * var(--u)); }
 
 /* 왼쪽 아래: AI 도우미 (로봇 그림은 카드 밖으로 걸쳐 있음) */
-.card-ai { left: calc(131 * var(--u)); top: calc(627 * var(--u)); border-radius: calc(80 * var(--u)); }
-.card-ai .card-pill { left: calc(38 * var(--u)); top: calc(211 * var(--u)); width: calc(199 * var(--u)); padding-left: calc(13 * var(--u)); }
+.item-ai .feature-card { border-radius: calc(80 * var(--u)); }
+.item-ai .card-pill { left: calc(38 * var(--u)); top: calc(211 * var(--u)); width: calc(199 * var(--u)); padding-left: calc(13 * var(--u)); }
 .feature-robot {
   position: absolute;
-  left: calc(49 * var(--u)); top: calc(626 * var(--u));
+  left: calc(-82 * var(--u)); top: calc(-1 * var(--u));
   width: calc(426 * var(--u)); height: calc(240 * var(--u));
+  max-width: none;
   object-fit: cover;
 }
 
 /* 오른쪽 아래: 상담 */
-.card-consult { left: calc(1018 * var(--u)); top: calc(681 * var(--u)); }
-.card-consult .card-photo { left: calc(-99 * var(--u)); top: calc(-28 * var(--u)); width: calc(444 * var(--u)); height: calc(333 * var(--u)); }
-.card-consult .card-pill { left: calc(42 * var(--u)); top: calc(218 * var(--u)); width: calc(194 * var(--u)); padding-left: calc(9 * var(--u)); }
+.item-consult .card-photo { left: calc(-99 * var(--u)); top: calc(-28 * var(--u)); width: calc(444 * var(--u)); height: calc(333 * var(--u)); }
+.item-consult .card-pill { left: calc(42 * var(--u)); top: calc(218 * var(--u)); width: calc(194 * var(--u)); padding-left: calc(9 * var(--u)); }
 
 /* 가운데 아래 청록 블록 */
 .feature-block {
   position: absolute;
-  left: calc(574 * var(--u)); top: calc(768 * var(--u));
-  width: calc(282 * var(--u)); height: calc(282 * var(--u));
+  inset: 0;
   border-radius: calc(80 * var(--u));
   background: #0f9f95;
 }
+
+/* 스크립트가 돌기 전·모션 줄이기: 디자인 배치 그대로, 고정 없이 */
+@media (prefers-reduced-motion: reduce) {
+  .feature { height: auto; }
+  .feature-sticky { position: relative; height: auto; aspect-ratio: 1440 / 1121; container-type: inline-size; }
+  .feature-stage { --u: calc(100cqw / 1440); }
+  .feature-item { transition: none; }
+}
+
+/* Lenis 부드러운 스크롤 */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
