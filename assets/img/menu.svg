@@ -1,0 +1,8 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Menu">
+<mask id="stroke0_0_11" fill="white">
+<path d="M3 4H21V6H3V4ZM3 11H21V13H3V11ZM3 18H21V20H3V18Z"/>
+</mask>
+<path id="Vector" d="M3 4H21V6H3V4ZM3 11H21V13H3V11ZM3 18H21V20H3V18Z" stroke-width="4" stroke="#FAFAFA" mask="url(#stroke0_0_11)"/>
+</g>
+</svg>
