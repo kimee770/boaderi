@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/wanted-sans@1.0.3/fonts/webfonts/variable/split/WantedSansVariable.css" />
-  <link rel="stylesheet" href="css/style.css?v=7" />
+  <link rel="stylesheet" href="css/style.css?v=8" />
 </head>
 <body>
   <header class="site-header">
@@ -37,7 +37,11 @@
         </h1>
 
         <!-- 캐릭터: 원본 이미지를 몸·손·눈 레이어로 나눠 움직입니다 -->
-        <bodaeri-character class="hero-character" src="dist/character/"></bodaeri-character>
+        <bodaeri-character class="hero-character" src="dist/character/" autoplay="false" intro="none"></bodaeri-character>
+
+        <!-- 등장 영상: 하늘에서 떨어져 착지 → 일어나 인사. 끝나면 같은 자리의 캐릭터로 바뀝니다 -->
+        <video class="hero-intro" src="assets/intro/landing-hero.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
+        <button class="hero-sound" type="button" hidden>🔊 소리 켜고 다시 보기</button>
 
         <div class="hero-cta">
           <a class="btn-cta" href="#">무료체험 신청하기</a>
@@ -47,9 +51,12 @@
   </main>
 
   <script type="module">
-    import './dist/bodaeri-character.min.js?v=7'; // ?v= 를 올리면 브라우저가 새 파일을 받습니다
+    import './dist/bodaeri-character.min.js?v=8'; // ?v= 를 올리면 브라우저가 새 파일을 받습니다
     const hero = document.getElementById('hero');
+    const stage = hero.querySelector('.hero-stage');
     const character = hero.querySelector('bodaeri-character');
+    const intro = hero.querySelector('.hero-intro');
+    const soundBtn = hero.querySelector('.hero-sound');
 
     // 제목을 한 글자씩 나눕니다. 화면 낭독기는 숨긴 원문(.sr-only)을 읽습니다.
     for (const line of hero.querySelectorAll('.hero-title > span')) {
@@ -65,11 +72,61 @@
       line.replaceChildren(sr, chars);
     }
 
-    // 캐릭터가 나타나면 글자와 버튼 등장
+    // 글자와 버튼 등장
     let readyAt = 0;
     const show = () => { if (!readyAt) { readyAt = performance.now(); hero.classList.add('is-ready'); } };
-    character.addEventListener('ready', show);
-    setTimeout(show, 1500); // 이미지가 늦게 오더라도 글자는 먼저 보이게
+
+    // ---------- 등장 영상 ----------
+    // 영상(1920×1080 기준)에서 캐릭터는 가운데, 위 170px, 높이 760px에 서서 끝납니다.
+    // 그 자리가 웹 캐릭터와 겹치도록 영상의 크기와 위치를 맞춥니다.
+    const placeIntro = () => {
+      const st = stage.getBoundingClientRect();
+      const ch = character.getBoundingClientRect();
+      if (!ch.height) return;
+      const s = ch.height / 760;
+      Object.assign(intro.style, {
+        width: `${1920 * s}px`, height: `${1080 * s}px`,
+        left: `${ch.left - st.left + ch.width / 2 - 960 * s}px`,
+        top: `${ch.top - st.top - 170 * s}px`,
+      });
+    };
+    new ResizeObserver(placeIntro).observe(stage);
+
+    // 영상 없이 바로 캐릭터로 (모션 줄이기, 재생 실패)
+    const skipIntro = () => {
+      hero.classList.add('intro-done');
+      show();
+      character.wave();
+    };
+    const endIntro = () => {
+      hero.classList.add('intro-done');
+      soundBtn.hidden = false;
+      show();
+    };
+    const playIntro = (withSound) => {
+      placeIntro();
+      hero.classList.remove('intro-done');
+      intro.currentTime = 0;
+      intro.muted = !withSound;
+      return intro.play();
+    };
+    intro.addEventListener('timeupdate', () => { if (intro.currentTime > 2.4) show(); }); // 일어설 때 글자 등장
+    intro.addEventListener('ended', endIntro);
+    intro.addEventListener('error', skipIntro);
+    soundBtn.addEventListener('click', () => { soundBtn.hidden = true; playIntro(true).catch(endIntro); });
+
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      character.addEventListener('ready', skipIntro, { once: true });
+    } else {
+      // 히어로가 화면에 보이면 소리 없이 자동 재생 (브라우저 정책상 소리는 버튼으로)
+      const io = new IntersectionObserver((entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        playIntro(false).catch(skipIntro);
+      }, { threshold: 0.3 });
+      io.observe(hero);
+    }
+    setTimeout(() => { if (!readyAt && intro.paused) skipIntro(); }, 4000); // 영상이 안 오면 캐릭터로
 
     // 캐릭터가 손 인사할 때마다 "단, 5분!"도 깡총 (첫 등장 애니메이션이 끝난 뒤부터)
     const cheerLine = hero.querySelector('.line-2');

@@ -90,6 +90,31 @@ a { color: inherit; text-decoration: none; }
   height: calc(533 * var(--u));
 }
 
+/* 등장 영상: 캐릭터 위, 글자 아래. 위치·크기는 스크립트가 캐릭터에 맞춥니다 */
+.hero-intro {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  background: var(--teal);
+}
+.hero.intro-done .hero-intro { display: none; }
+.hero-character { z-index: 0; }
+
+.hero-sound {
+  position: absolute;
+  z-index: 3;
+  right: calc(24 * var(--u));
+  bottom: calc(24 * var(--u));
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.18);
+  color: var(--white);
+  font: 600 14px/1 var(--font);
+  cursor: pointer;
+}
+.hero-sound:hover { background: rgba(0, 0, 0, 0.28); }
+
 .hero-eyebrow,
 .hero-title > span,
 .hero-cta {
