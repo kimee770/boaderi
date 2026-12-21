@@ -7,6 +7,7 @@
  *    - 제목: T-0.1vh ~ T+1.5vh 동안 2배 → 0.3배로 줄고, T+1.15vh ~ T+1.3vh 동안 사라집니다.
  *    - 카드 5개: T-0.05vh ~ T+1.5vh 동안 FROM 위치에서 TO 위치로 화면을 가로질러 날아갑니다(power2.inOut).
  *    - 마우스를 움직이면 카드마다 정해진 만큼 반대쪽으로 살짝 움직입니다(패럴랙스).
+ *    - 이어지는 문구 줄은 각자 고정되기 직전 반 화면 동안 아래에서 올라오며(100%→0) 진해집니다(0.8→1).
  *    수치는 jeton.com을 1440x900 화면에서 잰 값입니다(kimee770/test 클론의 HeroIntroduction.tsx).
  *
  * 모션 줄이기 설정이면 부드러운 스크롤도, 섹션 모션도 끄고 디자인 배치 그대로 둡니다.
@@ -87,7 +88,31 @@ function setupFeature() {
     });
   }, { passive: true });
 
+  // 문구 줄: 각 줄이 고정되기 직전 반 화면 동안 아래(100%)에서 제자리로 올라오며 진해집니다
+  const tagLis = [...section.querySelectorAll('.feature-taglines li:not(.tagline-end)')];
+  const tagRows = tagLis.map((li) => li.querySelector('.tagline'));
+  let tagTops = [];
+  const measure = () => {
+    // sticky가 풀린 원래 자리(문서 기준 top)를 잽니다
+    tagTops = tagLis.map((li) => {
+      li.style.position = 'relative';
+      const t = docTop(li);
+      li.style.position = '';
+      return t;
+    });
+  };
+  measure();
+  window.addEventListener('resize', measure);
+  window.addEventListener('load', measure);
+  tagRows.forEach((r) => { r.style.transform = 'translate(0%, 100%)'; r.style.opacity = '0.8'; });
+
   onFrame(({ y, vw, vh }) => {
+    tagRows.forEach((r, i) => {
+      const t = progress(y, tagTops[i] - 0.5 * vh, tagTops[i]);
+      r.style.transform = t >= 1 ? 'translate(0px, 0px)' : `translate(0%, ${((1 - t) * 100).toFixed(3)}%)`;
+      r.style.opacity = String(lerp(0.8, 1, t));
+    });
+
     const T = docTop(section);
     const end = T + 1.5 * vh;
 

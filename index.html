@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/wanted-sans@1.0.3/fonts/webfonts/variable/split/WantedSansVariable.css" />
-  <link rel="stylesheet" href="css/style.css?v=15" />
+  <link rel="stylesheet" href="css/style.css?v=16" />
 </head>
 <body>
   <header class="site-header">
@@ -52,6 +52,7 @@
     <!-- 두 번째 섹션 (Figma 5:13). 모션은 jeton.com 두 번째 블록과 같습니다:
          화면에 고정된 채 스크롤하면 제목이 2배→0.3배로 줄며 사라지고, 카드들이 화면을 가로질러 날아갑니다. -->
     <section class="feature" id="feature" aria-labelledby="feature-title">
+      <div class="feature-head">
       <div class="feature-sticky">
         <div class="feature-stage">
           <h2 class="feature-title" id="feature-title">
@@ -101,12 +102,36 @@
           </ul>
         </div>
       </div>
+      </div>
+
+      <!-- 이어서 문구가 한 줄씩 아래에서 올라와 화면 가운데에 쌓입니다 (Figma 7:39, jeton.com의 Add/Send/Exchange) -->
+      <ul class="feature-taglines" style="--items: 3">
+        <li style="--index: 0; --color: #2f9c4c; --w: 413">
+          <div class="tagline">
+            <span class="tagline-icon"><img src="assets/img/section3/proposal.svg" width="48" height="48" alt="" /></span>
+            <h3>남다른 제안서</h3>
+          </div>
+        </li>
+        <li style="--index: 1; --color: var(--primary); --w: 419">
+          <div class="tagline">
+            <span class="tagline-icon"><img src="assets/img/section3/compare.svg" width="44" height="42" alt="" /></span>
+            <h3>깊이 있는 비교</h3>
+          </div>
+        </li>
+        <li style="--index: 2; --color: #365ec1; --w: 473">
+          <div class="tagline">
+            <span class="tagline-icon"><img src="assets/img/section3/select.svg" width="48" height="45.969" alt="" /></span>
+            <h3>고객이 직접 선택</h3>
+          </div>
+        </li>
+        <li class="tagline-end" aria-hidden="true"></li>
+      </ul>
     </section>
   </main>
 
   <script type="module">
-    import './dist/bodaeri-character.min.js?v=15'; // ?v= 를 올리면 브라우저가 새 파일을 받습니다
-    import './dist/site-motion.min.js?v=15'; // 부드러운 스크롤 + 두 번째 섹션 모션
+    import './dist/bodaeri-character.min.js?v=16'; // ?v= 를 올리면 브라우저가 새 파일을 받습니다
+    import './dist/site-motion.min.js?v=16'; // 부드러운 스크롤 + 두 번째 섹션 모션
     const hero = document.getElementById('hero');
     const stage = hero.querySelector('.hero-stage');
     const character = hero.querySelector('bodaeri-character');
