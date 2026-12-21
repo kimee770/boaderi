@@ -101,8 +101,18 @@ class BodaeriCharacter extends HTMLElement {
     const token = (this._token = {});
     Promise.all(imgs.map(([img]) => img.decode())).then(() => {
       if (token !== this._token) return; // 그사이 화면에서 빠짐
-      this._start();
+      this._whenVisible(() => this._start());
     }).catch((err) => console.warn('[bodaeri-character] 이미지를 불러오지 못했습니다:', err));
+  }
+
+  // 캐릭터가 화면에 30% 이상 보일 때 등장을 시작합니다 (스크롤 아래에 있으면 보일 때까지 대기)
+  _whenVisible(fn) {
+    if (!('IntersectionObserver' in window)) return fn();
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { io.disconnect(); fn(); }
+    }, { threshold: 0.3 });
+    io.observe(this);
+    this._cleanup.push(() => io.disconnect());
   }
 
   disconnectedCallback() {
