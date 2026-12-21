@@ -4,9 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>보대리 · 클로징까지 단, 5분!</title>
-  <meta name="claude:search" content="보대리 서비스 메인 화면 히어로 시안입니다. 청록색 배경에서 헬멧을 쓴 마스코트 캐릭터가 손을 흔들며 인사하고 눈과 몸이 마우스를 따라 움직이며, 왼쪽에 큰 제목, 오른쪽에 무료체험 버튼이 있습니다. 캐릭터를 누르면 다시 인사합니다. 랜딩 페이지, 마스코트 애니메이션 데모." />
+  <meta name="claude:search" content="보대리 서비스 메인 화면 히어로 시안입니다. 청록색 배경에서 헬멧을 쓴 마스코트 캐릭터가 손을 흔들며 인사하고 눈과 몸이 마우스를 따라 움직이며, 왼쪽에 '클로징까지 준비하는 시간 단, 5분!' 제목, 오른쪽 아래에 무료체험 버튼이 있습니다. 캐릭터를 누르면 다시 인사합니다. 랜딩 페이지, 마스코트 애니메이션 데모." />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/wanted-sans@1.0.3/fonts/webfonts/variable/split/WantedSansVariable.css" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -26,17 +27,17 @@
 
   <main>
     <section class="hero" id="hero">
-      <!-- 캐릭터: 원본 이미지를 몸·손·눈 레이어로 나눠 움직입니다 -->
-      <bodaeri-character class="hero-character" src="dist/character/"></bodaeri-character>
+      <div class="hero-stage">
+        <p class="hero-eyebrow">보험설계사 전용 보장분석·제안서 비교 플랫폼</p>
+        <h1 class="hero-title">
+          <span class="line-1">클로징까지</span>
+          <span class="line-mid">준비하는 시간</span>
+          <span class="line-2">단, 5분!</span>
+        </h1>
 
-      <div class="hero-inner">
-        <div class="hero-copy">
-          <p class="hero-eyebrow">보험설계사 전용 보장분석·제안서 비교 플랫폼</p>
-          <h1 class="hero-title">
-            <span class="line-1">클로징까지</span>
-            <span class="line-2">단, 5분!</span>
-          </h1>
-        </div>
+        <!-- 캐릭터: 원본 이미지를 몸·손·눈 레이어로 나눠 움직입니다 -->
+        <bodaeri-character class="hero-character" src="dist/character/"></bodaeri-character>
+
         <div class="hero-cta">
           <a class="btn-cta" href="#">무료체험 신청하기</a>
         </div>
@@ -46,7 +47,7 @@
 
   <script type="module">
     import './dist/bodaeri-character.min.js';
-    // 캐릭터가 준비되면(또는 2D로 대체되면) 글자와 버튼을 띄웁니다
+    // 캐릭터가 나타나면 글자와 버튼을 띄웁니다
     const hero = document.getElementById('hero');
     const character = hero.querySelector('bodaeri-character');
     const show = () => hero.classList.add('is-ready');
