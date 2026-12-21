@@ -35,11 +35,13 @@ const TEMPLATE = `
   <style>
     :host { display: inline-block; position: relative; aspect-ratio: ${SIZE.w} / ${SIZE.h}; height: 100%; }
     .stage { position: absolute; inset: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-    .shadow {
-      position: absolute; left: 22%; right: 18%; bottom: -1.5%; height: 5%;
-      background: radial-gradient(closest-side, rgba(0,0,0,.22), rgba(0,0,0,0));
-      transition: transform .3s;
-    }
+    /* 바닥 그림자: 넓고 옅은 바닥 그림자 + 발바닥마다 진한 접지 그림자.
+       캐릭터가 비스듬히 서 있어서 왼발(뒤쪽, 원본 y≈726)이 오른발(y≈749)보다 높게 닿습니다. */
+    .shadow { position: absolute; inset: 0; pointer-events: none; transition: transform .3s; }
+    .shadow i { position: absolute; display: block; border-radius: 50%; }
+    .shadow .floor { left: 24%; width: 62%; top: 90.5%; height: 9%; background: radial-gradient(closest-side, rgba(0,35,35,.42), rgba(0,35,35,.18) 60%, rgba(0,35,35,0)); }
+    .shadow .foot-l { left: 32%; width: 24.5%; top: 91.3%; height: 4.6%; background: radial-gradient(closest-side, rgba(0,25,25,.78), rgba(0,25,25,.42) 55%, rgba(0,25,25,0)); }
+    .shadow .foot-r { left: 57.5%; width: 23.5%; top: 94.1%; height: 4.8%; background: radial-gradient(closest-side, rgba(0,25,25,.8), rgba(0,25,25,.45) 55%, rgba(0,25,25,0)); }
     .look, .breathe, .bounce { position: absolute; inset: 0; transform-origin: 50% 100%; }
     .breathe { animation: breathe 3.4s ease-in-out infinite; }
     img { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; pointer-events: none; }
@@ -51,7 +53,7 @@ const TEMPLATE = `
     @media (prefers-reduced-motion: reduce) { .breathe { animation: none; } }
   </style>
   <div class="stage" role="img">
-    <div class="shadow"></div>
+    <div class="shadow"><i class="floor"></i><i class="foot-l"></i><i class="foot-r"></i></div>
     <div class="look">
       <div class="bounce">
         <div class="breathe">
