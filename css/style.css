@@ -606,7 +606,7 @@ a { color: inherit; text-decoration: none; }
   text-align: center;
   white-space: nowrap;
 }
-.bye-title { top: calc(484 * var(--s)); font-size: calc(64 * var(--s)); font-weight: 800; }
+.bye-title { top: calc(532 * var(--s)); font-size: calc(64 * var(--s)); font-weight: 800; }
 .bye-title span { display: inline-block; white-space: pre; }
 /* 손 인사: 손목을 축으로 좌우로 흔듭니다 (보였을 때 .is-waving) */
 .bye-wave { transform-origin: 70% 85%; }
