@@ -561,19 +561,43 @@ a { color: inherit; text-decoration: none; }
 .bye {
   --s: calc(min(100vw, 1440px) / 1440);
   background: #cbfffb;
+  overflow: clip; /* hidden이면 안쪽 sticky가 고정되지 않습니다 */
+}
+/* 위쪽 장면: 220vh 동안 화면에 고정되고, 그동안 엑셀 종이가 휴지통으로 들어갑니다. 판 크기 1440x640 */
+.bye-scene { height: 220vh; }
+.bye-sticky {
+  position: sticky;
+  top: 0;
+  display: grid;
+  place-items: center;
+  height: 100vh;
   overflow: hidden;
+}
+.bye-intro {
+  position: relative;
+  width: calc(1440 * var(--s));
+  height: calc(640 * var(--s));
+  font-family: var(--font-display);
+  color: #0a0a0a;
 }
 .bye-stage {
   position: relative;
   width: calc(1440 * var(--s));
-  height: calc(2030 * var(--s));
+  height: calc(1390 * var(--s)); /* Figma 2030 - 위쪽 장면 640 */
   margin: 0 auto;
   font-family: var(--font-display);
   color: #0a0a0a;
 }
 .bye p, .bye h2, .bye h3 { margin: 0; }
-.bye-excel { position: absolute; left: calc(404 * var(--s)); top: calc(252 * var(--s)); width: calc(151 * var(--s)); height: calc(149 * var(--s)); }
+.bye-excel {
+  position: absolute;
+  left: calc(404 * var(--s)); top: calc(252 * var(--s));
+  width: calc(151 * var(--s)); height: calc(149 * var(--s));
+  will-change: transform;
+}
 .bye-trash { position: absolute; left: calc(819 * var(--s)); top: calc(198 * var(--s)); width: calc(217 * var(--s)); height: calc(256 * var(--s)); }
+/* 앞쪽 테두리·그물만 한 번 더 얹어서, 종이가 휴지통 "안"으로 들어가 보이게 합니다 */
+.bye-trash--front { clip-path: polygon(0 12%, 9% 14.8%, 23% 17.4%, 50% 19.5%, 77% 17.4%, 91% 14.8%, 100% 12%, 100% 100%, 0 100%); }
 .bye-title, .bye-lead {
   position: absolute;
   left: 50%;
@@ -583,13 +607,13 @@ a { color: inherit; text-decoration: none; }
   white-space: nowrap;
 }
 .bye-title { top: calc(484 * var(--s)); font-size: calc(64 * var(--s)); font-weight: 800; }
-.bye-lead { top: calc(694 * var(--s)); color: var(--primary); font-size: calc(48 * var(--s)); font-weight: 700; }
+.bye-lead { top: calc(54 * var(--s)); color: var(--primary); font-size: calc(48 * var(--s)); font-weight: 700; }
 
 /* 고리 그래프와 양옆 숫자 */
 .bye-graph {
   position: absolute;
   left: calc(213 * var(--s));
-  top: calc(900 * var(--s));
+  top: calc(260 * var(--s));
   width: calc(996 * var(--s));
   height: calc(576 * var(--s));
 }
@@ -645,7 +669,7 @@ a { color: inherit; text-decoration: none; }
 .tag--fill { background: var(--primary); color: #fff; }
 
 /* 아래 카드 두 장 */
-.bye-cards { position: absolute; left: calc(164 * var(--s)); top: calc(1521 * var(--s)); display: flex; gap: calc(49 * var(--s)); align-items: flex-start; }
+.bye-cards { position: absolute; left: calc(164 * var(--s)); top: calc(881 * var(--s)); display: flex; gap: calc(49 * var(--s)); align-items: flex-start; }
 .bye-card {
   display: flex;
   flex-direction: column;
@@ -724,6 +748,8 @@ a { color: inherit; text-decoration: none; }
   .feature-item { transition: none; }
   .count { height: auto; }
   .count-sticky { position: relative; height: auto; padding: 0; }
+  .bye-scene { height: auto; }
+  .bye-sticky { position: relative; height: auto; }
 }
 
 /* Lenis 부드러운 스크롤 */
