@@ -532,7 +532,6 @@ a { color: inherit; text-decoration: none; }
   will-change: transform, opacity;
 }
 .count-reel li:not(:first-child) { opacity: 0; }
-.count-reel .is-gold { color: #e9c35b; }
 .count-screen {
   position: absolute;
   inset: 0;
