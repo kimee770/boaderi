@@ -367,8 +367,8 @@ a { color: inherit; text-decoration: none; }
 .item-ai .card-pill { left: calc(38 * var(--u)); top: calc(211 * var(--u)); width: calc(199 * var(--u)); padding-left: calc(13 * var(--u)); }
 .feature-robot {
   position: absolute;
-  left: calc(-4 * var(--u)); top: calc(-14 * var(--u));
-  width: calc(290 * var(--u)); height: calc(256 * var(--u));
+  left: calc(25 * var(--u)); top: calc(12 * var(--u));
+  width: calc(232 * var(--u)); height: calc(205 * var(--u));
   max-width: none;
 }
 
