@@ -557,6 +557,162 @@ a { color: inherit; text-decoration: none; }
 .count-arrow:hover, .count-arrow:focus-visible { border-color: #fff; }
 .count-arrow img { width: calc(11 * var(--s)); height: calc(11 * var(--s)); }
 
+/* ---------- 네 번째 섹션: 잘가요 엑셀 (Figma 16:95, 1440x2030) ---------- */
+.bye {
+  --s: calc(min(100vw, 1440px) / 1440);
+  background: #cbfffb;
+  overflow: hidden;
+}
+.bye-stage {
+  position: relative;
+  width: calc(1440 * var(--s));
+  height: calc(2030 * var(--s));
+  margin: 0 auto;
+  font-family: var(--font-display);
+  color: #0a0a0a;
+}
+.bye p, .bye h2, .bye h3 { margin: 0; }
+.bye-excel { position: absolute; left: calc(404 * var(--s)); top: calc(252 * var(--s)); width: calc(151 * var(--s)); height: calc(149 * var(--s)); }
+.bye-trash { position: absolute; left: calc(819 * var(--s)); top: calc(198 * var(--s)); width: calc(217 * var(--s)); height: calc(256 * var(--s)); }
+.bye-title, .bye-lead {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  line-height: 1.4;
+  text-align: center;
+  white-space: nowrap;
+}
+.bye-title { top: calc(484 * var(--s)); font-size: calc(64 * var(--s)); font-weight: 800; }
+.bye-lead { top: calc(694 * var(--s)); color: var(--primary); font-size: calc(48 * var(--s)); font-weight: 700; }
+
+/* 고리 그래프와 양옆 숫자 */
+.bye-graph {
+  position: absolute;
+  left: calc(213 * var(--s));
+  top: calc(900 * var(--s));
+  width: calc(996 * var(--s));
+  height: calc(576 * var(--s));
+}
+.bye-ring {
+  position: absolute;
+  left: calc(220.8 * var(--s));
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(576 * var(--s));
+  height: calc(576 * var(--s));
+}
+.bye-ring img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bye-ring-label {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(4.8 * var(--s));
+}
+.ring-caption { color: #737373; font-size: calc(15.6 * var(--s)); font-weight: 500; }
+.ring-time { font-size: calc(67.2 * var(--s)); font-weight: 900; line-height: 1.1; }
+.ring-task { color: #000; font-size: calc(18 * var(--s)); font-weight: 500; }
+.ring-done {
+  padding: calc(3.6 * var(--s)) calc(10.8 * var(--s));
+  border-radius: calc(7.2 * var(--s));
+  background: var(--primary);
+  color: #fff;
+  font-size: calc(14.4 * var(--s));
+  font-weight: 700;
+}
+.bye-side { position: absolute; display: flex; flex-direction: column; gap: calc(2.4 * var(--s)); }
+.bye-side--excel { left: 0; top: calc(262.8 * var(--s)); align-items: flex-start; }
+.bye-side--bodaeri { right: 0; top: calc(264 * var(--s)); align-items: flex-end; color: var(--primary); }
+.side-name { display: flex; align-items: center; gap: calc(9.6 * var(--s)); font-size: calc(18 * var(--s)); font-weight: 700; }
+.side-time { font-size: calc(40.8 * var(--s)); font-weight: 900; line-height: 1.2; }
+.bye-side .tag { padding: calc(2.4 * var(--s)) calc(9.6 * var(--s)); font-size: calc(14.4 * var(--s)); }
+.bye-side .tag--outline { border-width: calc(1.2 * var(--s)); border-color: #737373; padding: calc(2.4 * var(--s)) calc(9.6 * var(--s)); }
+.bye-side .tag--fill { color: #10201d; }
+
+/* 작은 꼬리표 (추정 / 목표) */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: calc(2 * var(--s)) calc(8 * var(--s));
+  border-radius: 999px;
+  font-size: calc(12 * var(--s));
+  font-weight: 700;
+  line-height: normal;
+}
+.tag--outline { border: 1px solid #000; color: #000; }
+.tag--fill { background: var(--primary); color: #fff; }
+
+/* 아래 카드 두 장 */
+.bye-cards { position: absolute; left: calc(164 * var(--s)); top: calc(1521 * var(--s)); display: flex; gap: calc(49 * var(--s)); align-items: flex-start; }
+.bye-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: calc(532 * var(--s));
+  padding: calc(24 * var(--s)) calc(28 * var(--s)) calc(16 * var(--s));
+  border-radius: calc(24 * var(--s));
+  background: #fff;
+  box-shadow: 0 10px 15px -3px rgba(0,0,0,.1), 0 4px 6px -4px rgba(0,0,0,.1);
+}
+.bye-card--bodaeri { height: calc(397 * var(--s)); padding-bottom: calc(24 * var(--s)); --line: #45443f; }
+.bye-card--excel { --line: #e1e1e1; }
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding-bottom: calc(12 * var(--s));
+  border-bottom: 1px solid var(--line);
+}
+.card-head h3 { display: flex; align-items: center; gap: calc(8 * var(--s)); margin-top: calc(4 * var(--s)); font-size: calc(18 * var(--s)); font-weight: 700; }
+.card-total { font-size: calc(24 * var(--s)); font-weight: 900; line-height: normal; }
+.bye-card--bodaeri .card-head h3, .bye-card--bodaeri .card-total { color: var(--primary); }
+.card-steps { margin: 0; padding: 0; list-style: none; }
+.card-steps li {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--s));
+  padding: calc(10 * var(--s)) 0;
+  border-bottom: 1px solid var(--line);
+  color: #000;
+  font-size: calc(16 * var(--s));
+  line-height: normal;
+}
+.step-badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: calc(24 * var(--s));
+  height: calc(24 * var(--s));
+  border-radius: calc(6 * var(--s));
+  background: #e1e1e1;
+  font-size: calc(12 * var(--s));
+  font-weight: 700;
+}
+.bye-card--bodaeri .step-badge { border-radius: 999px; background: var(--primary); color: #fff; }
+.step-text { flex: 1; min-width: 0; }
+.bye-card--bodaeri .step-text { font-weight: 700; }
+.step-time { font-weight: 700; white-space: nowrap; }
+.step-who {
+  padding: calc(2 * var(--s)) calc(8 * var(--s));
+  border-radius: calc(6 * var(--s));
+  background: #45443f;
+  color: #fff;
+  font-size: calc(12 * var(--s));
+  font-weight: 700;
+  white-space: nowrap;
+}
+.step-who.is-bodaeri { background: var(--primary); }
+.card-saved {
+  padding: calc(14 * var(--s)) calc(16 * var(--s));
+  border: 1.5px dashed var(--primary);
+  border-radius: calc(14 * var(--s));
+  color: var(--primary);
+  font-size: calc(15 * var(--s));
+  font-weight: 700;
+}
+
 /* 스크립트가 돌기 전·모션 줄이기: 디자인 배치 그대로, 고정 없이 */
 @media (prefers-reduced-motion: reduce) {
   .feature-head { height: auto; margin-bottom: 0; }
