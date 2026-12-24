@@ -362,15 +362,14 @@ a { color: inherit; text-decoration: none; }
 .item-compare .card-photo { left: calc(-157 * var(--u)); top: calc(-5 * var(--u)); width: calc(595 * var(--u)); height: calc(330 * var(--u)); }
 .item-compare .card-pill { left: calc(67 * var(--u)); top: calc(218 * var(--u)); width: calc(158 * var(--u)); padding-left: calc(14 * var(--u)); }
 
-/* 왼쪽 아래: AI 도우미 (로봇 그림은 카드 밖으로 걸쳐 있음) */
+/* 왼쪽 아래: AI 도우미 (보대리 머리 그림) */
 .item-ai .feature-card { border-radius: calc(80 * var(--u)); }
 .item-ai .card-pill { left: calc(38 * var(--u)); top: calc(211 * var(--u)); width: calc(199 * var(--u)); padding-left: calc(13 * var(--u)); }
 .feature-robot {
   position: absolute;
-  left: calc(-82 * var(--u)); top: calc(-1 * var(--u));
-  width: calc(426 * var(--u)); height: calc(240 * var(--u));
+  left: calc(-4 * var(--u)); top: calc(-14 * var(--u));
+  width: calc(290 * var(--u)); height: calc(256 * var(--u));
   max-width: none;
-  object-fit: cover;
 }
 
 /* 오른쪽 아래: 상담 */
