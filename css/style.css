@@ -580,10 +580,19 @@ a { color: inherit; text-decoration: none; }
   font-family: var(--font-display);
   color: #0a0a0a;
 }
+/* 고리 그래프 장면: 250vh 동안 고정. 판 크기 1440x840 (Figma 640~1480) */
+.bye-ring-scene { height: 250vh; }
+.bye-graph-stage {
+  position: relative;
+  width: calc(1440 * var(--s));
+  height: calc(840 * var(--s));
+  font-family: var(--font-display);
+  color: #0a0a0a;
+}
 .bye-stage {
   position: relative;
   width: calc(1440 * var(--s));
-  height: calc(1390 * var(--s)); /* Figma 2030 - 위쪽 장면 640 */
+  height: calc(550 * var(--s)); /* 아래 카드 두 장 (Figma 1480~2030) */
   margin: 0 auto;
   font-family: var(--font-display);
   color: #0a0a0a;
@@ -640,7 +649,7 @@ a { color: inherit; text-decoration: none; }
   width: calc(576 * var(--s));
   height: calc(576 * var(--s));
 }
-.bye-ring img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ring-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .bye-ring-label {
   position: relative;
   display: flex;
@@ -651,7 +660,8 @@ a { color: inherit; text-decoration: none; }
 .ring-caption { color: #737373; font-size: calc(15.6 * var(--s)); font-weight: 500; }
 .ring-time { font-size: calc(67.2 * var(--s)); font-weight: 900; line-height: 1.1; }
 .ring-task { color: #000; font-size: calc(18 * var(--s)); font-weight: 500; }
-.ring-done {
+.ring-time { font-variant-numeric: tabular-nums; }
+.ring-done { transition: opacity .3s;
   padding: calc(3.6 * var(--s)) calc(10.8 * var(--s));
   border-radius: calc(7.2 * var(--s));
   background: var(--primary);
@@ -682,7 +692,7 @@ a { color: inherit; text-decoration: none; }
 .tag--fill { background: var(--primary); color: #fff; }
 
 /* 아래 카드 두 장 */
-.bye-cards { position: absolute; left: calc(164 * var(--s)); top: calc(881 * var(--s)); display: flex; gap: calc(49 * var(--s)); align-items: flex-start; }
+.bye-cards { position: absolute; left: calc(164 * var(--s)); top: calc(41 * var(--s)); display: flex; gap: calc(49 * var(--s)); align-items: flex-start; }
 .bye-card {
   display: flex;
   flex-direction: column;
@@ -761,7 +771,7 @@ a { color: inherit; text-decoration: none; }
   .feature-item { transition: none; }
   .count { height: auto; }
   .count-sticky { position: relative; height: auto; padding: 0; }
-  .bye-scene { height: auto; }
+  .bye-scene, .bye-ring-scene { height: auto; }
   .bye-sticky { position: relative; height: auto; }
 }
 

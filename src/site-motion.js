@@ -252,8 +252,58 @@ function setupBye() {
   });
 }
 
+// ---------- 네 번째 섹션: 고리 그래프 ----------
+// 고리 장면이 고정된 동안 스크롤한 만큼 시간이 0분 → 86분으로 흐릅니다(Design 캔버스의 "가는 선 고리 + 스크롤 연동").
+//   - 안쪽 선(엑셀): 지난 시간만큼 그려집니다. 한 바퀴 = 86분.
+//   - 바깥 선(보대리): 5분까지만 그려지고, 5분이 되면 "보대리는 5분 안에 완료"가 나타납니다.
+//   - 가운데: 지난 분과 지금 하고 있는 엑셀 작업.
+const EXCEL_STEPS = [
+  ['자료 열고 기본 정보 입력', 6],
+  ['담보 243개 읽고 분류', 26],
+  ['PDF와 엑셀 오가기', 8],
+  ['담보 찾아 금액 입력', 18],
+  ['겹치는 담보 확인·합산', 8],
+  ['보험료 합산, 표 편집', 8],
+  ['빠진 것·오타 검수', 12],
+];
+const RING = { total: 86, bodaeri: 5, inner: 2 * Math.PI * 150, outer: 2 * Math.PI * 180 };
+
+function setupRing() {
+  const scene = document.querySelector('.bye-ring-scene');
+  if (!scene) return;
+  const sticky = scene.querySelector('.bye-sticky');
+  const excel = scene.querySelector('.ring-excel');
+  const bodaeri = scene.querySelector('.ring-bodaeri');
+  const time = scene.querySelector('.ring-time');
+  const task = scene.querySelector('.ring-task');
+  const done = scene.querySelector('.ring-done');
+  let last = -1;
+  onFrame(() => {
+    const r = scene.getBoundingClientRect();
+    // 장면 고정 구간의 처음 10%는 0분에 머물고, 끝 10%는 86분에 머뭅니다
+    const p = clamp((-r.top / Math.max(1, r.height - sticky.offsetHeight) - 0.1) / 0.8);
+    const t = p * RING.total;
+    if (t === last) return;
+    last = t;
+    excel.setAttribute('stroke-dasharray', `${((t / RING.total) * RING.inner).toFixed(2)} 2000`);
+    bodaeri.setAttribute('stroke-dasharray', `${((Math.min(t, RING.bodaeri) / RING.total) * RING.outer).toFixed(2)} 2000`);
+    // 길이 0인 선도 둥근 끝 때문에 점이 남으므로 숨깁니다
+    excel.style.opacity = t > 0 ? '1' : '0';
+    bodaeri.style.opacity = t > 0 ? '1' : '0';
+    time.textContent = `${Math.floor(t)}분`;
+    let sum = 0;
+    let label = '엑셀 작업 끝';
+    for (const [name, min] of EXCEL_STEPS) {
+      if (t < sum + min) { label = `엑셀: ${name}`; break; }
+      sum += min;
+    }
+    task.textContent = label;
+    done.style.opacity = t >= RING.bodaeri ? '1' : '0';
+  });
+}
+
 setupCount();
-if (!reduceMotion) setupBye();
+if (!reduceMotion) { setupBye(); setupRing(); }
 if (!reduceMotion) {
   setupFeature();
   startLoop();
