@@ -209,7 +209,8 @@ function setupCount() {
 // ---------- 네 번째 섹션: 엑셀 종이를 휴지통에 ----------
 // 장면이 고정된 동안(진행률 p 0→1)
 //   - 0~0.72: 구겨진 엑셀 종이가 포물선을 그리며 날아가 휴지통 안으로 쏙 들어갑니다(앞쪽 테두리 뒤로).
-//   - 0.72~0.95: "잘가요👋🏻 엑셀" 문구가 아래에서 떠오르며 나타납니다.
+//   - 0.72~0.97: 문구가 차례로 나타납니다: "잘가요" → "엑셀" → 마지막에 👋🏻가 톡 튀어나와
+//     바이바이 하듯 손을 흔듭니다.
 // 좌표는 Figma 판(1440 기준) px입니다. 출발은 디자인 위치(종이 가운데 479.5, 326.5),
 // 도착은 휴지통 가운데 안쪽. 경로는 2차 베지어 곡선(조절점이 휴지통 위 높은 곳)이라
 // 위로 솟았다가 휴지통 입구로 거의 수직으로 떨어집니다.
@@ -220,9 +221,10 @@ function setupBye() {
   const scene = document.querySelector('.bye-scene');
   if (!scene) return;
   const ball = scene.querySelector('.bye-excel');
-  const title = scene.querySelector('.bye-title');
   const sticky = scene.querySelector('.bye-sticky');
-  title.style.opacity = '0';
+  const [hello, wave, excel] = scene.querySelectorAll('.bye-title span');
+  // [요소, 시작 p, 끝 p]
+  const parts = [[hello, 0.72, 0.8], [excel, 0.8, 0.88]];
   onFrame(({ vw }) => {
     const r = scene.getBoundingClientRect();
     const p = clamp(-r.top / Math.max(1, r.height - sticky.offsetHeight));
@@ -236,9 +238,17 @@ function setupBye() {
     ball.style.transform =
       `translate(${((x - TOSS.from[0]) * s).toFixed(2)}px, ${((y - TOSS.from[1]) * s).toFixed(2)}px) rotate(${(t * 400).toFixed(2)}deg) scale(${(1 - 0.12 * fall).toFixed(4)})`;
 
-    const show = clamp((p - 0.72) / 0.23);
-    title.style.opacity = String(show);
-    title.style.transform = `translate(-50%, ${((1 - show) * 30 * s).toFixed(2)}px)`;
+    parts.forEach(([el, a, b]) => {
+      const k = power2InOut(progress(p, a, b));
+      el.style.opacity = String(k);
+      el.style.transform = `translateY(${((1 - k) * 30 * s).toFixed(2)}px)`;
+    });
+    // 이모티콘: 작게 숨어 있다가 살짝 크게 튀어나온 뒤 제 크기로 (back-out)
+    const w = progress(p, 0.88, 0.97);
+    const pop = w === 0 ? 0 : 1 + 2.2 * (w - 1) ** 3 + 1.2 * (w - 1) ** 2;
+    wave.style.opacity = String(clamp(w * 3));
+    wave.style.transform = `scale(${pop.toFixed(4)})`;
+    wave.classList.toggle('is-waving', w >= 1);
   });
 }
 
