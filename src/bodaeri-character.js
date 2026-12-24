@@ -16,6 +16,7 @@
  *   alt       캐릭터 설명 (스크린 리더용). 기본 "손을 흔들며 인사하는 보대리 캐릭터"
  *   autoplay  "false"면 처음 인사를 하지 않음
  *   intro     "none"이면 등장 애니메이션 없이 바로 서 있음 (영상 끝 프레임과 이어 붙일 때)
+ *   crop      "head"면 머리만 보여 줌 (손·그림자·손 인사 없음, 눈동자는 마우스를 따라감). 비율 466:376
  *
  * 크기: 높이(height)만 정하면 너비는 원본 비율(630:776)로 맞춰집니다.
  *
@@ -33,6 +34,9 @@ const EYES = [
 // 마우스를 따라가는 정도 (원본 px, 도). 눈 모양은 그대로 두고 눈동자만 눈 안에서 움직입니다.
 const LOOK = { pupilX: 5.5, pupilY: 6, bodyTurn: 2.2, bodyShift: 6 };
 const PUPIL_SCALE = 0.9; // 눈 안에서 움직일 눈동자 크기 (눈 전체 대비)
+// crop="head"일 때 보여 줄 머리 영역 (원본 px)
+const HEAD = { x: 150, y: 14, w: 466, h: 376, fadeFrom: 318 };
+const pct = (v, of) => `${+(v / of * 100).toFixed(3)}%`;
 
 const TEMPLATE = `
   <style>
@@ -54,6 +58,16 @@ const TEMPLATE = `
     .hand { transform-origin: ${HAND_PIVOT}; }
     .stage { opacity: 0; }
     :host([data-state="ready"]) .stage { opacity: 1; }
+    /* 머리만: 머리 영역이 요소를 꽉 채우도록 무대를 키워 옮기고, 목 아래는 부드럽게 사라지게 */
+    :host([crop="head"]) { aspect-ratio: ${HEAD.w} / ${HEAD.h}; overflow: hidden; }
+    :host([crop="head"]) .stage {
+      inset: auto; left: -${pct(HEAD.x, HEAD.w)}; top: -${pct(HEAD.y, HEAD.h)};
+      width: ${pct(SIZE.w, HEAD.w)}; height: ${pct(SIZE.h, HEAD.h)}; cursor: default;
+      -webkit-mask-image: linear-gradient(#000 ${pct(HEAD.fadeFrom, SIZE.h)}, transparent ${pct(HEAD.y + HEAD.h, SIZE.h)});
+      mask-image: linear-gradient(#000 ${pct(HEAD.fadeFrom, SIZE.h)}, transparent ${pct(HEAD.y + HEAD.h, SIZE.h)});
+    }
+    :host([crop="head"]) .hand, :host([crop="head"]) .shadow { display: none; }
+    :host([crop="head"]) .look { transform-origin: 60% 40%; }
     @keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.006, 1.014); } }
     @media (prefers-reduced-motion: reduce) { .breathe { animation: none; } }
   </style>
@@ -89,7 +103,7 @@ class BodaeriCharacter extends HTMLElement {
 
   connectedCallback() {
     const dir = (this.getAttribute('src') || 'character/').replace(/\/?$/, '/');
-    this._stage.setAttribute('aria-label', this.getAttribute('alt') || '손을 흔들며 인사하는 보대리 캐릭터');
+    this._stage.setAttribute('aria-label', this.getAttribute('alt') || (this._headOnly ? '보대리 캐릭터 얼굴' : '손을 흔들며 인사하는 보대리 캐릭터'));
     const imgs = [
       [this.$('.base'), 'base.png'],
       [this._hand, 'hand.png'],
@@ -128,6 +142,8 @@ class BodaeriCharacter extends HTMLElement {
     this.removeAttribute('data-state');
   }
 
+  get _headOnly() { return this.getAttribute('crop') === 'head'; }
+
   _start() {
     const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.setAttribute('data-state', 'ready');
@@ -137,11 +153,11 @@ class BodaeriCharacter extends HTMLElement {
     const target = { x: 0, y: 0 }, cur = { x: 0, y: 0 };
     let raf = 0;
     const onPointer = (e) => {
-      const r = this.getBoundingClientRect();
+      const r = this._stage.getBoundingClientRect();
       if (!r.width) return;
       // 얼굴 가운데(위에서 35%)를 기준으로 방향을 잽니다
       const cx = r.left + r.width * 0.55, cy = r.top + r.height * 0.35;
-      const reach = Math.max(r.width, 320);
+      const reach = Math.max(this.getBoundingClientRect().width, 320);
       target.x = Math.max(-1, Math.min(1, (e.clientX - cx) / reach));
       target.y = Math.max(-1, Math.min(1, (e.clientY - cy) / reach));
       if (!raf) raf = requestAnimationFrame(tick);
@@ -150,7 +166,7 @@ class BodaeriCharacter extends HTMLElement {
     const tick = () => {
       cur.x += (target.x - cur.x) * 0.12;
       cur.y += (target.y - cur.y) * 0.12;
-      const px = this.clientHeight / SIZE.h; // 원본 1px이 화면에서 몇 px인지
+      const px = this._stage.clientHeight / SIZE.h; // 원본 1px이 화면에서 몇 px인지
       const pupil = `translate(${cur.x * LOOK.pupilX * px}px, ${cur.y * LOOK.pupilY * px}px) scale(${PUPIL_SCALE})`;
       this._pupils.forEach((p) => { p.style.transform = pupil; });
       this._look.style.transform =
@@ -180,7 +196,7 @@ class BodaeriCharacter extends HTMLElement {
     this._cleanup.push(() => clearTimeout(blinkTimer));
 
     // ---------- 클릭하면 다시 인사 ----------
-    const onClick = () => this.wave();
+    const onClick = () => { if (!this._headOnly) this.wave(); };
     this._stage.addEventListener('click', onClick);
     this._cleanup.push(() => this._stage.removeEventListener('click', onClick));
 
@@ -194,14 +210,14 @@ class BodaeriCharacter extends HTMLElement {
       ],
       { duration: 650, easing: 'cubic-bezier(.3,.7,.4,1)' }
     );
-    if (this.getAttribute('autoplay') !== 'false') {
+    if (this.getAttribute('autoplay') !== 'false' && !this._headOnly) {
       const t = setTimeout(() => this.wave(), 450);
       this._cleanup.push(() => clearTimeout(t));
     }
   }
 
   wave() {
-    if (this.getAttribute('data-state') !== 'ready' || this._waving) return;
+    if (this.getAttribute('data-state') !== 'ready' || this._waving || this._headOnly) return;
     this._waving = true;
     this.dispatchEvent(new CustomEvent('wave'));
     // 손목을 축으로 바깥쪽(+)·안쪽(-)으로 흔들기. 각도는 손목 이음새가 보이지 않는 범위
