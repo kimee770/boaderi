@@ -440,17 +440,27 @@ a { color: inherit; text-decoration: none; }
   white-space: nowrap;
 }
 
-/* ---------- 세 번째 섹션: 숫자 드럼 (Figma 15:50, 1440x980) ---------- */
+/* ---------- 세 번째 섹션: 숫자 드럼 (Figma 15:50, 1440x980) ----------
+   섹션 높이 400vh 동안 화면에 고정되고, 스크롤 1/4마다 숫자가 한 칸씩 넘어갑니다. */
 .count {
-  --s: calc(min(100vw, 1440px) / 1440);
+  /* 1440x980 판을 화면 너비·높이 안에 들어가게 줄입니다 */
+  --s: min(calc(min(100vw, 1440px) / 1440), calc(100vh / 980));
+  position: relative;
+  height: 400vh;
   background: var(--teal);
+}
+.count-sticky {
+  position: sticky;
+  top: 0;
+  display: grid;
+  place-items: center;
+  height: 100vh;
   overflow: hidden;
 }
 .count-stage {
   position: relative;
   width: calc(1440 * var(--s));
   height: calc(980 * var(--s));
-  margin: 0 auto;
   font-family: var(--font-display);
   font-weight: 700;
 }
@@ -480,8 +490,20 @@ a { color: inherit; text-decoration: none; }
 }
 .count-side--left { left: calc(157 * var(--s)); }
 .count-side--right { left: calc(1065 * var(--s)); }
+/* 오른쪽 글: 지금 글은 위로 빠지고, 다음 글이 아래에서 올라옵니다 */
+.count-side--right p {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  opacity: 0;
+  transform: translateY(40%);
+  transition: opacity .5s ease, transform .6s cubic-bezier(.22, 1, .36, 1);
+}
+.count-side--right p.is-prev { transform: translateY(-40%); }
+.count-side--right p.is-active { opacity: 1; transform: none; }
 
-/* 흰 알약 안에서 숫자들이 원통처럼 돌아갑니다. 한 칸 = 30도, 255px */
+/* 흰 알약 안에서 숫자들이 원통처럼 돌아갑니다. 한 칸 = 30도 */
 .count-drum {
   position: absolute;
   left: calc(439 * var(--s));
@@ -492,7 +514,6 @@ a { color: inherit; text-decoration: none; }
   border-radius: calc(372 * var(--s));
   background: #fff;
   perspective: calc(340 * var(--s));
-  perspective-origin: 50% 50%;
 }
 .count-reel { margin: 0; padding: 0; list-style: none; }
 .count-reel li {
@@ -510,6 +531,14 @@ a { color: inherit; text-decoration: none; }
   backface-visibility: hidden;
   will-change: transform, opacity;
 }
+.count-reel li:not(:first-child) { opacity: 0; }
+.count-reel .is-gold { color: #e9c35b; }
+.count-reel small {
+  margin-left: calc(14 * var(--s));
+  font-family: var(--font-display);
+  font-size: calc(72 * var(--s));
+  letter-spacing: 0;
+}
 .count-screen {
   position: absolute;
   inset: 0;
@@ -524,10 +553,15 @@ a { color: inherit; text-decoration: none; }
   place-items: center;
   width: calc(50 * var(--s));
   height: calc(50 * var(--s));
+  padding: 0;
   transform: translateX(-50%);
   border: 2px solid rgba(255, 255, 255, .2);
   border-radius: 9999px;
+  background: none;
+  cursor: pointer;
+  transition: border-color .3s;
 }
+.count-arrow:hover, .count-arrow:focus-visible { border-color: #fff; }
 .count-arrow img { width: calc(11 * var(--s)); height: calc(11 * var(--s)); }
 
 /* 스크립트가 돌기 전·모션 줄이기: 디자인 배치 그대로, 고정 없이 */
@@ -539,6 +573,8 @@ a { color: inherit; text-decoration: none; }
   .feature-sticky { position: relative; height: auto; aspect-ratio: 1440 / 1121; container-type: inline-size; }
   .feature-stage { --u: calc(100cqw / 1440); }
   .feature-item { transition: none; }
+  .count { height: auto; }
+  .count-sticky { position: relative; height: auto; padding: 0; }
 }
 
 /* Lenis 부드러운 스크롤 */

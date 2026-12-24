@@ -135,43 +135,74 @@ function setupFeature() {
 }
 
 // ---------- 세 번째 섹션: 숫자 드럼 ----------
-// 숫자가 아래에서 올라오며 커지다가 1,200에서 멈춥니다. 멈췄을 때 위에는 550, 아래에는 86이 보입니다(Figma 15:50).
-const REEL = ['3', '12', '24', '37', '58', '120', '230', '320', '430', '550', '1,200', '86'];
-const REEL_TARGET = REEL.indexOf('1,200');
+// 마스터카드 businessoutcomes의 Impact Highlights와 같은 움직임입니다.
+//   - 섹션(400vh)이 화면에 고정된 동안 스크롤 1/4마다 다음 숫자로 넘어갑니다.
+//   - 숫자는 원통처럼 굴러갑니다: 칸마다 rotateX 30도, 투명도 1 - 0.7×|거리|.
+//   - 오른쪽 글도 함께 바뀌고, 화살표를 누르면 다음 숫자 자리로 스크롤합니다.
 const REEL_STEP = { deg: 30, px: 222 }; // 한 칸마다 기울기와 이동 거리 (원본 px). 위·아래 숫자가 Figma처럼 반쯤 보이게 맞춤
 
 function setupCount() {
   const section = document.querySelector('.count');
   if (!section) return;
   const drum = section.querySelector('.count-drum');
-  const reel = section.querySelector('.count-reel');
-  const lis = REEL.map((n) => {
-    const li = document.createElement('li');
-    li.textContent = n;
-    reel.appendChild(li);
-    return li;
-  });
+  const lis = [...section.querySelectorAll('.count-reel li')];
+  const texts = [...section.querySelectorAll('.count-side--right p')];
+  const arrow = section.querySelector('.count-arrow');
+  const n = lis.length;
+  const scale = () => Math.min(Math.min(window.innerWidth, 1440) / 1440, window.innerHeight / 980);
 
   const place = (current) => {
-    const s = Math.min(window.innerWidth, 1440) / 1440;
+    const s = scale();
     lis.forEach((li, i) => {
       const p = i - current; // 0 = 가운데, -1 = 위 칸, 1 = 아래 칸
-      if (Math.abs(p) > 1.6) { li.style.opacity = '0'; return; }
       li.style.transform = `rotateX(${(-REEL_STEP.deg * p).toFixed(3)}deg) translateY(${(REEL_STEP.px * p * s).toFixed(2)}px)`;
       li.style.opacity = String(clamp(1 - 0.7 * Math.abs(p)));
     });
   };
 
-  if (reduceMotion) { place(REEL_TARGET); return; }
+  let active = -1;
+  const setActive = (i) => {
+    if (i === active) return;
+    active = i;
+    texts.forEach((t, k) => {
+      t.classList.toggle('is-active', k === i);
+      t.classList.toggle('is-prev', k < i);
+    });
+    drum.setAttribute('aria-label', lis[i].textContent + texts[i].textContent);
+  };
+
+  setActive(0);
   place(0);
-  // 섹션이 화면 아래에 들어올 때 굴러가기 시작해, 드럼이 화면 가운데에 오면 1,200에 멈춥니다
-  onFrame(({ y, vh }) => {
-    const s = Math.min(window.innerWidth, 1440) / 1440;
+  if (reduceMotion) return;
+
+  // 스크롤 위치 → 몇 번째 숫자인지
+  const stepAt = (y, vh) => {
     const T = docTop(section);
-    const drumCenter = T + (297 + 170) * s;
-    const t = progress(y, T - vh, drumCenter - 0.5 * vh);
-    const eased = 1 - (1 - t) ** 3;
-    place(eased * REEL_TARGET);
+    const t = progress(y, T, T + section.offsetHeight - vh);
+    return Math.min(n - 1, Math.floor(t * n));
+  };
+  // 드럼은 목표 칸까지 부드럽게 따라갑니다
+  let cur = 0, raf = 0;
+  const glide = () => {
+    cur += (active - cur) * 0.1;
+    if (Math.abs(active - cur) < 0.001) cur = active;
+    place(cur);
+    raf = cur === active ? 0 : requestAnimationFrame(glide);
+  };
+  onFrame(({ y, vh }) => {
+    setActive(stepAt(y, vh));
+    if (!raf) raf = requestAnimationFrame(glide);
+  });
+  window.addEventListener('resize', () => place(cur));
+
+  // 화살표: 다음 숫자가 나오는 스크롤 위치로 이동 (마지막이면 섹션 아래로)
+  arrow.addEventListener('click', () => {
+    const vh = window.innerHeight;
+    const T = docTop(section);
+    const range = section.offsetHeight - vh;
+    const next = active + 1;
+    const target = next < n ? T + (range * (next + 0.5)) / n : T + section.offsetHeight;
+    window.scrollTo({ top: target, behavior: 'smooth' });
   });
 }
 
