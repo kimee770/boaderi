@@ -134,6 +134,48 @@ function setupFeature() {
   });
 }
 
+// ---------- 세 번째 섹션: 숫자 드럼 ----------
+// 숫자가 아래에서 올라오며 커지다가 1,200에서 멈춥니다. 멈췄을 때 위에는 550, 아래에는 86이 보입니다(Figma 15:50).
+const REEL = ['3', '12', '24', '37', '58', '120', '230', '320', '430', '550', '1,200', '86'];
+const REEL_TARGET = REEL.indexOf('1,200');
+const REEL_STEP = { deg: 30, px: 222 }; // 한 칸마다 기울기와 이동 거리 (원본 px). 위·아래 숫자가 Figma처럼 반쯤 보이게 맞춤
+
+function setupCount() {
+  const section = document.querySelector('.count');
+  if (!section) return;
+  const drum = section.querySelector('.count-drum');
+  const reel = section.querySelector('.count-reel');
+  const lis = REEL.map((n) => {
+    const li = document.createElement('li');
+    li.textContent = n;
+    reel.appendChild(li);
+    return li;
+  });
+
+  const place = (current) => {
+    const s = Math.min(window.innerWidth, 1440) / 1440;
+    lis.forEach((li, i) => {
+      const p = i - current; // 0 = 가운데, -1 = 위 칸, 1 = 아래 칸
+      if (Math.abs(p) > 1.6) { li.style.opacity = '0'; return; }
+      li.style.transform = `rotateX(${(-REEL_STEP.deg * p).toFixed(3)}deg) translateY(${(REEL_STEP.px * p * s).toFixed(2)}px)`;
+      li.style.opacity = String(clamp(1 - 0.7 * Math.abs(p)));
+    });
+  };
+
+  if (reduceMotion) { place(REEL_TARGET); return; }
+  place(0);
+  // 섹션이 화면 아래에 들어올 때 굴러가기 시작해, 드럼이 화면 가운데에 오면 1,200에 멈춥니다
+  onFrame(({ y, vh }) => {
+    const s = Math.min(window.innerWidth, 1440) / 1440;
+    const T = docTop(section);
+    const drumCenter = T + (297 + 170) * s;
+    const t = progress(y, T - vh, drumCenter - 0.5 * vh);
+    const eased = 1 - (1 - t) ** 3;
+    place(eased * REEL_TARGET);
+  });
+}
+
+setupCount();
 if (!reduceMotion) {
   setupFeature();
   startLoop();

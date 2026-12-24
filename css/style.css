@@ -440,6 +440,96 @@ a { color: inherit; text-decoration: none; }
   white-space: nowrap;
 }
 
+/* ---------- 세 번째 섹션: 숫자 드럼 (Figma 15:50, 1440x980) ---------- */
+.count {
+  --s: calc(min(100vw, 1440px) / 1440);
+  background: var(--teal);
+  overflow: hidden;
+}
+.count-stage {
+  position: relative;
+  width: calc(1440 * var(--s));
+  height: calc(980 * var(--s));
+  margin: 0 auto;
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+.count-title, .count-end {
+  position: absolute;
+  left: 50%;
+  margin: 0;
+  transform: translateX(-50%);
+  color: #fff;
+  font-size: calc(64 * var(--s));
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.count-title { top: calc(132 * var(--s)); }
+.count-end { top: calc(723 * var(--s)); }
+.count-side {
+  position: absolute;
+  top: calc(423 * var(--s));
+  margin: 0;
+  color: #1e1e1e;
+  font-size: calc(40 * var(--s));
+  line-height: calc(56 * var(--s));
+  letter-spacing: calc(-0.78 * var(--s));
+  white-space: nowrap;
+  transform: translateY(calc(-12 * var(--s))); /* Figma: 줄 높이 32, 줄 간격 56 */
+}
+.count-side--left { left: calc(157 * var(--s)); }
+.count-side--right { left: calc(1065 * var(--s)); }
+
+/* 흰 알약 안에서 숫자들이 원통처럼 돌아갑니다. 한 칸 = 30도, 255px */
+.count-drum {
+  position: absolute;
+  left: calc(439 * var(--s));
+  top: calc(297 * var(--s));
+  width: calc(564 * var(--s));
+  height: calc(340 * var(--s));
+  overflow: hidden;
+  border-radius: calc(372 * var(--s));
+  background: #fff;
+  perspective: calc(340 * var(--s));
+  perspective-origin: 50% 50%;
+}
+.count-reel { margin: 0; padding: 0; list-style: none; }
+.count-reel li {
+  position: absolute;
+  inset: 0;
+  padding-top: calc(24 * var(--s));
+  color: #141413;
+  font-family: "Arimo", Arial, "Helvetica Neue", sans-serif;
+  font-size: calc(220 * var(--s));
+  font-weight: 700;
+  line-height: calc(280 * var(--s));
+  letter-spacing: calc(-9.9 * var(--s));
+  text-align: center;
+  white-space: nowrap;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+.count-screen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, #fff 0%, rgba(255,255,255,.2) 20.44%, rgba(255,255,255,0) 27.07%, rgba(255,255,255,0) 72.93%, rgba(255,255,255,.2) 77.35%, #fff 100%);
+}
+.count-arrow {
+  position: absolute;
+  left: 50%;
+  top: calc(665 * var(--s));
+  display: grid;
+  place-items: center;
+  width: calc(50 * var(--s));
+  height: calc(50 * var(--s));
+  transform: translateX(-50%);
+  border: 2px solid rgba(255, 255, 255, .2);
+  border-radius: 9999px;
+}
+.count-arrow img { width: calc(11 * var(--s)); height: calc(11 * var(--s)); }
+
 /* 스크립트가 돌기 전·모션 줄이기: 디자인 배치 그대로, 고정 없이 */
 @media (prefers-reduced-motion: reduce) {
   .feature-head { height: auto; margin-bottom: 0; }
